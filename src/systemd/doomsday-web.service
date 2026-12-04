@@ -1,0 +1,16 @@
+[Unit]
+Description=Doomsday upload and search helper
+After=network.target
+
+[Service]
+User=doomsday
+Group=doomsday
+EnvironmentFile=-/etc/doomsday/runtime.env
+ExecStartPre=+/usr/local/sbin/doomsday-paths
+ExecStart=/usr/bin/python3 -I /usr/local/lib/doomsday/web.py
+Restart=on-failure
+RestartSec=3
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

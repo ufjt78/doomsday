@@ -1,0 +1,314 @@
+[
+ {
+  "cat": "army",
+  "title": "FM 3-05.70 Survival (2002)",
+  "file": "army/fm-3-05-70-survival-2002.pdf",
+  "mb": 21.0,
+  "credit": "US Army publication (US Government work, public domain)",
+  "source": "https://archive.org/details/fm-3-05.70-survival-2002"
+ },
+ {
+  "cat": "army",
+  "title": "FM 4-25.11 First Aid (2004)",
+  "file": "army/fm-4-25-11-first-aid-2004.pdf",
+  "mb": 2.6,
+  "credit": "US Army publication (US Government work, public domain)",
+  "source": "https://archive.org/details/fm-4-25-11-first-aid-c-1-2004"
+ },
+ {
+  "cat": "army",
+  "title": "FM 21-10 Field Hygiene and Sanitation (2000)",
+  "file": "army/fm-21-10-field-hygiene-and-sanitation-2000.pdf",
+  "mb": 2.9,
+  "credit": "US Army publication (US Government work, public domain)",
+  "source": "https://archive.org/details/FM21-10_2000"
+ },
+ {
+  "cat": "army",
+  "title": "FM 3-25.26 Map Reading and Land Navigation",
+  "file": "army/fm-3-25-26-map-reading-and-land-navigation.pdf",
+  "mb": 23.6,
+  "credit": "US Army publication (US Government work, public domain)",
+  "source": "https://archive.org/details/fm-3-25.26-map-reading-and-land-navigation"
+ },
+ {
+  "cat": "army",
+  "title": "ST 31-91B Special Forces Medical Handbook",
+  "file": "army/st-31-91b-special-forces-medical-handbook.pdf",
+  "mb": 11.8,
+  "credit": "US Army publication (US Government work, public domain)",
+  "source": "https://archive.org/details/ST_31-91B_Special_Forces_Medical_Handbook"
+ },
+ {
+  "cat": "electronics",
+  "title": "Lessons in Electric Circuits, Vol 1: DC",
+  "file": "electronics/lessons-in-electric-circuits-vol-1-dc.pdf",
+  "mb": 4.5,
+  "credit": "Tony R. Kuphaldt, freely licensed",
+  "source": "https://archive.org/details/tony-kuphaldt-lessons-in-electric-circuits-volume-1-of-6-dc-dc"
+ },
+ {
+  "cat": "electronics",
+  "title": "Lessons in Electric Circuits, Vol 2: AC",
+  "file": "electronics/lessons-in-electric-circuits-vol-2-ac.pdf",
+  "mb": 4.6,
+  "credit": "Tony R. Kuphaldt, freely licensed",
+  "source": "https://archive.org/details/tony-kuphaldt-lessons-in-electric-circuits-volume-2-of-6-ac-ac"
+ },
+ {
+  "cat": "electronics",
+  "title": "Lessons in Electric Circuits, Vol 3: Semiconductors",
+  "file": "electronics/lessons-in-electric-circuits-vol-3-semiconductors.pdf",
+  "mb": 4.1,
+  "credit": "Tony R. Kuphaldt, freely licensed",
+  "source": "https://archive.org/details/tony-kuphaldt-lessons-in-electric-circuits-volume-3-of-6-semiconductors-semi"
+ },
+ {
+  "cat": "electronics",
+  "title": "Lessons in Electric Circuits, Vol 4: Digital",
+  "file": "electronics/lessons-in-electric-circuits-vol-4-digital.pdf",
+  "mb": 3.7,
+  "credit": "Tony R. Kuphaldt, freely licensed",
+  "source": "https://archive.org/details/tony-kuphaldt-lessons-in-electric-circuits-volume-4-of-6-digital-digi"
+ },
+ {
+  "cat": "electronics",
+  "title": "Lessons in Electric Circuits, Vol 5: Reference",
+  "file": "electronics/lessons-in-electric-circuits-vol-5-reference.pdf",
+  "mb": 0.9,
+  "credit": "Tony R. Kuphaldt, freely licensed",
+  "source": "https://archive.org/details/tony-kuphaldt-lessons-in-electric-circuits-volume-5-of-6-reference-ref"
+ },
+ {
+  "cat": "electronics",
+  "title": "Lessons in Electric Circuits, Vol 6: Experiments",
+  "file": "electronics/lessons-in-electric-circuits-vol-6-experiments.pdf",
+  "mb": 4.0,
+  "credit": "Tony R. Kuphaldt, freely licensed",
+  "source": "https://archive.org/details/tony-kuphaldt-lessons-in-electric-circuits-volume-6-of-6-experiments-exp"
+ },
+ {
+  "cat": "electronics",
+  "title": "FM 55-506-1 Basic Electricity (Army, 1977)",
+  "file": "electronics/fm-55-506-1-basic-electricity-army-1977.pdf",
+  "mb": 33.1,
+  "credit": "US Army publication (US Government work, public domain)",
+  "source": "https://archive.org/details/FM55-506-1"
+ },
+ {
+  "cat": "power",
+  "title": "Array Structure Design Handbook for Stand-Alone Photovoltaic Applications (NASA, 1983)",
+  "file": "power/array-structure-design-handbook-for-stand-alone-photovoltaic-applications-nasa-1983.pdf",
+  "mb": 18.4,
+  "credit": "NASA technical report (US Government work)",
+  "source": "https://archive.org/details/NASA_NTRS_Archive_19830015360"
+ },
+ {
+  "cat": "power",
+  "title": "DOE and AID Stand-Alone Photovoltaic Activities (NASA, 1983)",
+  "file": "power/doe-and-aid-stand-alone-photovoltaic-activities-nasa-1983.pdf",
+  "mb": 0.5,
+  "credit": "NASA technical report (US Government work)",
+  "source": "https://archive.org/details/NASA_NTRS_Archive_19830016770"
+ },
+ {
+  "cat": "food",
+  "title": "USDA Complete Guide to Home Canning (2015)",
+  "file": "food/usda-complete-guide-to-home-canning-2015.pdf",
+  "mb": 17.3,
+  "credit": "USDA (US Government work, public domain)",
+  "source": "https://archive.org/details/usda-guide-home-canning"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 1: Introduction To Matter, Energy, And Direct Current",
+  "file": "electronics/neets-module-01.pdf",
+  "mb": 2.1,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule01"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 2: Introduction To Alternating Current And Transformers",
+  "file": "electronics/neets-module-02.pdf",
+  "mb": 4.0,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule02"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 3: Introduction To Circuit Protection, Control, And Measurement",
+  "file": "electronics/neets-module-03.pdf",
+  "mb": 2.5,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule03"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 4: Introduction To Electrical Conductors, Wiring Techniques, And Schematic Reading",
+  "file": "electronics/neets-module-04.pdf",
+  "mb": 1.6,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule04"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 5: Introduction To Generators And Motors",
+  "file": "electronics/neets-module-05.pdf",
+  "mb": 1.3,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule05"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 6: Introduction To Electronic Emissions, Tubes, And Power Supplies",
+  "file": "electronics/neets-module-06.pdf",
+  "mb": 1.6,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule06"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 7: Introduction To Solid State Devices And Power Supplies",
+  "file": "electronics/neets-module-07.pdf",
+  "mb": 2.5,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule07"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 8: Introduction To Amplifiers",
+  "file": "electronics/neets-module-08.pdf",
+  "mb": 1.2,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule08"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 9: Introduction To Wave Generation And Wave Shaping",
+  "file": "electronics/neets-module-09.pdf",
+  "mb": 1.9,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule09"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 10: Introduction To Wave Propagation, Transmission Lines, And Antennas",
+  "file": "electronics/neets-module-10.pdf",
+  "mb": 2.5,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule10"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 11: Microwave Principles",
+  "file": "electronics/neets-module-11.pdf",
+  "mb": 4.6,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule11"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 12: Modulation",
+  "file": "electronics/neets-module-12.pdf",
+  "mb": 1.7,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule12"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 13: Introduction To Number Systems And Logic",
+  "file": "electronics/neets-module-13.pdf",
+  "mb": 1.2,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule13"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 14: Introduction To Microelectronics",
+  "file": "electronics/neets-module-14.pdf",
+  "mb": 6.3,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule14"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 15: Principles Of Synchros, Servos, And Gyros",
+  "file": "electronics/neets-module-15.pdf",
+  "mb": 1.7,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule15"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 16: Introduction To Test Equipment",
+  "file": "electronics/neets-module-16.pdf",
+  "mb": 2.0,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule16"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 17: Radio Frequency Communications Principles",
+  "file": "electronics/neets-module-17.pdf",
+  "mb": 5.9,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule17"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 18: Radar Principles",
+  "file": "electronics/neets-module-18.pdf",
+  "mb": 1.7,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule18"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 19: The Technician'S Handbook",
+  "file": "electronics/neets-module-19.pdf",
+  "mb": 1.3,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule19"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 20: Master Glossary",
+  "file": "electronics/neets-module-20.pdf",
+  "mb": 0.5,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule20"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 21: Test Methods And Practices",
+  "file": "electronics/neets-module-21.pdf",
+  "mb": 2.0,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule21"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 22: Introduction To Digital Computers",
+  "file": "electronics/neets-module-22.pdf",
+  "mb": 3.8,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule22"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 23: Magnetic Recording",
+  "file": "electronics/neets-module-23.pdf",
+  "mb": 3.1,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule23"
+ },
+ {
+  "cat": "electronics",
+  "title": "NEETS Module 24: Introduction To Fiber Optics",
+  "file": "electronics/neets-module-24.pdf",
+  "mb": 1.7,
+  "credit": "US Navy training series (US Government work, public domain)",
+  "source": "https://archive.org/details/NEETSModule24"
+ }
+]

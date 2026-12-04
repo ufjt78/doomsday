@@ -1,0 +1,7 @@
+#!/bin/bash
+# Point /run/doomsday/persist at the real (writable) storage, whether or not the read-only overlay is active.
+set -e
+mkdir -p /run/doomsday
+chmod 755 /run/doomsday
+if mountpoint -q /media/root-ro; then P=/media/root-ro/srv/persist; else P=/srv/persist; fi
+ln -sfn "$P" /run/doomsday/persist

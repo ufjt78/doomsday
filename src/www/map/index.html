@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Florida map - Doomsday</title>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+html,body,#map{margin:0;height:100%;width:100%;font-family:system-ui,sans-serif}
+#bar{position:absolute;z-index:2;top:8px;left:8px;display:flex;gap:6px}
+#bar a,#bar button{background:#fff;color:#111;border:0;border-radius:8px;padding:10px 12px;font:600 15px system-ui;text-decoration:none;box-shadow:0 1px 4px #0006}
+#info{position:absolute;z-index:2;bottom:22px;left:8px;background:#fffd;color:#111;border-radius:8px;padding:6px 10px;font:13px system-ui;max-width:80%}
+</style></head><body>
+<div id="bar"><a href="/">Home</a><button id="loc">My location</button></div>
+<div id="map"></div>
+<div id="info">Offline Florida map. Roads, towns and water. Map data &copy; OpenStreetMap contributors, Protomaps. GPS works without internet.</div>
+<script src="lib/maplibre-gl.js"></script>
+<script src="lib/pmtiles.js"></script>
+<script src="lib/basemaps.js"></script>
+<script>
+var protocol = new pmtiles.Protocol();
+maplibregl.addProtocol("pmtiles", protocol.tile);
+var base = location.origin + "/map/";
+var style = {
+  version: 8,
+  glyphs: base + "glyphs/{fontstack}/{range}.pbf",
+  sprite: base + "sprites/light",
+  sources: { protomaps: {
+    type: "vector",
+    url: "pmtiles://" + base + "florida.pmtiles",
+    attribution: "OpenStreetMap, Protomaps"
+  }},
+  layers: basemaps.layers("protomaps", basemaps.namedFlavor("light"), { lang: "en" })
+};
+var map = new maplibregl.Map({
+  container: "map", style: style,
+  center: [-81.34, 28.70], zoom: 10, maxZoom: 15, minZoom: 5.5,
+  maxBounds: [[-88.5, 23.8], [-79.0, 31.6]]
+});
+map.addControl(new maplibregl.NavigationControl(), "top-right");
+map.addControl(new maplibregl.ScaleControl({ unit: "imperial" }), "bottom-right");
+var geo = new maplibregl.GeolocateControl({
+  positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showUserLocation: true
+});
+map.addControl(geo, "top-right");
+document.getElementById("loc").onclick = function () { geo.trigger(); };
+</script>
+</body></html>

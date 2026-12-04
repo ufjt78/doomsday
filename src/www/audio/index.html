@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audiobooks - Doomsday</title>
+<style>
+:root{color-scheme:dark light;--bg:#101418;--fg:#e8edf2;--card:#1b222a;--acc:#ffb020;--mut:#9aa7b4}
+@media(prefers-color-scheme:light){:root{--bg:#f4f6f8;--fg:#14202b;--card:#fff;--mut:#58677a}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:14px 14px 140px;max-width:720px;margin:auto}
+a{color:var(--acc)}h1{margin:.2em 0}
+.book{background:var(--card);border-radius:12px;margin:8px 0;padding:12px 14px}
+.book b{display:block}.mut{color:var(--mut);font-size:.85em}
+button{font:inherit;background:var(--acc);color:#111;border:0;border-radius:10px;padding:8px 12px;font-weight:700;margin:6px 6px 0 0}
+.tracks a{display:block;padding:8px 0;border-top:1px solid #8883;color:var(--fg);text-decoration:none}
+.tracks a.cur{color:var(--acc);font-weight:700}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);padding:10px 14px;border-top:1px solid #8886}
+#bar audio{width:100%}#now{font-size:.9em;margin-bottom:4px}
+input{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid #8886;background:var(--card);color:var(--fg);margin:8px 0}
+</style></head><body>
+<a href="/">&larr; Home</a>
+<h1>Audiobooks</h1>
+<p class="mut">Free public-domain recordings from LibriVox. Tap a chapter to stream it. Long-press a chapter and choose Download to keep it on your phone. The player remembers where you stopped in each book.</p>
+<input id="q" type="search" placeholder="Search title or author" autocomplete="off">
+<div id="list">Loading...</div>
+<div id="bar"><div id="now">Nothing playing</div><audio id="a" controls preload="none"></audio></div>
+<script>
+var books=[],open_=null,cur=null,a=document.getElementById("a"),now=document.getElementById("now");
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function url(b,t){return b.id+"/"+encodeURIComponent(t.file)}
+function play(bi,ti,pos){
+  var b=books[bi],t=b.tracks[ti];cur={bi:bi,ti:ti};
+  a.src=url(b,t);now.textContent=b.title+" - "+(t.title||"");
+  a.onloadedmetadata=function(){if(pos)a.currentTime=pos;a.onloadedmetadata=null};
+  a.play().catch(function(){});draw();
+}
+a.ontimeupdate=function(){if(cur&&Math.floor(a.currentTime)%5===0)set("pos."+books[cur.bi].id,{ti:cur.ti,t:a.currentTime})};
+a.onended=function(){if(cur&&cur.ti+1<books[cur.bi].tracks.length)play(cur.bi,cur.ti+1,0)};
+function draw(){
+  var q=document.getElementById("q").value.toLowerCase().trim(),h="";
+  books.forEach(function(b,bi){
+    if(q&&(b.title+" "+b.author).toLowerCase().indexOf(q)<0)return;
+    var p=get("pos."+b.id),isOpen=open_===bi;
+    h+='<div class="book"><b>'+esc(b.title)+'</b><span class="mut">'+esc(b.author)+" - "+b.tracks.length+" chapters, "+b.mb+' MB</span><br>';
+    h+='<button onclick="toggle('+bi+')">'+(isOpen?"Hide chapters":"Chapters")+'</button>';
+    if(p)h+='<button onclick="play('+bi+','+p.ti+','+Math.floor(p.t)+')">Resume ch. '+(p.ti+1)+'</button>';
+    else h+='<button onclick="play('+bi+',0,0)">Play</button>';
+    if(isOpen){h+='<div class="tracks">';
+      b.tracks.forEach(function(t,ti){h+='<a href="'+esc(url(b,t))+'" class="'+(cur&&cur.bi===bi&&cur.ti===ti?"cur":"")+'" onclick="play('+bi+','+ti+',0);return false">'+(ti+1)+". "+esc(t.title||t.file)+" "+esc(t.len?"("+t.len+")":"")+"</a>"});
+      h+="</div>"}
+    h+="</div>";
+  });
+  document.getElementById("list").innerHTML=h||"Nothing matches.";
+}
+function toggle(i){open_=open_===i?null:i;draw()}
+document.getElementById("q").oninput=draw;
+fetch("books.json").then(function(r){return r.json()}).then(function(d){books=d;draw()}).catch(function(){document.getElementById("list").textContent="No audiobooks yet."});
+</script></body></html>

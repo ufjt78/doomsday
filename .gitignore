@@ -1,0 +1,7 @@
+config/device.env
+*.part
+*.bad
+__pycache__/
+*.pyc
+content/index.db
+/downloads/

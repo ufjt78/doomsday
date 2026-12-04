@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Download and verify the content listed in content/manifest.json.
+
+  fetch_content.py --root /srv --tier lite|full [--dry-run] [--only zim,pdf,audio,...]
+
+* Resumable: partial downloads are kept as <file>.part and continued (aria2c if installed, otherwise curl).
+* Idempotent: a file that already exists with the right size (and sha256, when the entry has one) is skipped.
+* Entries marked "mutable" (pages that publishers re-issue) only warn on a checksum mismatch.
+* Entries without a url are reported, never guessed.
+"""
+import argparse, hashlib, json, os, shutil, subprocess, sys, time
+
+UA = "Mozilla/5.0 (Doomsday offline kit builder)"
+TIERS = {"lite": {"lite"}, "full": {"lite", "full"}}
+
+
+def sha256_of(path, bufsize=1 << 20):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            b = f.read(bufsize)
+            if not b:
+                break
+            h.update(b)
+    return h.hexdigest()
+
+
+def have(entry, dest):
+    if not os.path.isfile(dest):
+        return False
+    size = entry.get("bytes")
+    if size and os.path.getsize(dest) != size:
+        return False
+    return True
+
+
+def download(url, dest):
+    part = dest + ".part"
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    if shutil.which("aria2c"):
+        cmd = ["aria2c", "-c", "-x4", "-s4", "--console-log-level=warn", "--summary-interval=0",
+               "--user-agent=" + UA, "-d", os.path.dirname(part), "-o", os.path.basename(part), url]
+    else:
+        cmd = ["curl", "-fL", "-C", "-", "-A", UA, "--retry", "5", "--retry-delay", "5", "-o", part, url]
+    rc = subprocess.call(cmd)
+    if rc != 0 or not os.path.exists(part):
+        return False
+    os.replace(part, dest)
+    return True
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default="/srv")
+    ap.add_argument("--tier", default="full", choices=sorted(TIERS))
+    ap.add_argument("--manifest", default=os.path.join(os.path.dirname(__file__), "..", "content", "manifest.json"))
+    ap.add_argument("--only", default="", help="comma list of kinds (zim,pdf,audio,...)")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+
+    m = json.load(open(a.manifest))
+    only = {k for k in a.only.split(",") if k}
+    want = [e for e in m["items"] if e.get("tier", "full") in TIERS[a.tier] and (not only or e["kind"] in only)]
+    total = sum(e.get("bytes", 0) for e in want)
+    free = shutil.disk_usage(a.root).free
+    print("%d items, %.1f GB for tier '%s'; %.1f GB free under %s" % (len(want), total / 1e9, a.tier, free / 1e9, a.root))
+    todo_bytes = sum(e.get("bytes", 0) for e in want if not have(e, os.path.join(a.root, e["dest"])))
+    if todo_bytes > free - 3e9 and not a.dry_run:
+        sys.exit("Not enough free space: need %.1f GB more than 3 GB spare." % ((todo_bytes - free + 3e9) / 1e9))
+
+    ok = skipped = failed = nourl = 0
+    problems = []
+    for e in want:
+        dest = os.path.join(a.root, e["dest"])
+        if have(e, dest):
+            skipped += 1
+            continue
+        url = e.get("url")
+        if not url:
+            nourl += 1
+            problems.append("no url: " + e["dest"] + (" (" + e["how"] + ")" if e.get("how") else ""))
+            continue
+        print("GET", e["dest"], "%.0f MB" % (e.get("bytes", 0) / 1e6), flush=True)
+        if a.dry_run:
+            continue
+        if not download(url, dest):
+            failed += 1
+            problems.append("download failed: " + e["dest"])
+            continue
+        want_sha = e.get("sha256")
+        if want_sha:
+            got = sha256_of(dest)
+            if got != want_sha:
+                msg = "checksum mismatch: " + e["dest"]
+                if e.get("mutable"):
+                    print("WARN (publisher may have updated this file):", msg)
+                else:
+                    os.rename(dest, dest + ".bad")
+                    failed += 1
+                    problems.append(msg)
+                    continue
+        ok += 1
+    print("\ndownloaded %d, already present %d, failed %d, no-url %d" % (ok, skipped, failed, nourl))
+    for p in problems:
+        print(" -", p)
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

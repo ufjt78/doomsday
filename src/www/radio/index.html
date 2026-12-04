@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather radio - Doomsday</title>
+<style>
+:root{color-scheme:dark light;--bg:#101418;--fg:#e8edf2;--card:#1b222a;--acc:#ffb020;--mut:#9aa7b4}
+@media(prefers-color-scheme:light){:root{--bg:#f4f6f8;--fg:#14202b;--card:#fff;--mut:#58677a}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:14px;max-width:720px;margin:auto}
+a{color:var(--acc)}h1{margin:.2em 0}h2{font-size:1.05em;color:var(--acc);margin:18px 0 6px}
+.card{background:var(--card);border-radius:12px;padding:12px 14px;margin:8px 0}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #8883}
+.row:first-child{border-top:0}.mut{color:var(--mut);font-size:.85em}
+.big{font-size:1.5em;font-weight:700}
+</style></head><body>
+<a href="/">&larr; Home</a>
+<h1>Weather radio</h1>
+<p class="mut">NOAA Weather Radio broadcasts National Weather Service warnings around the clock. Many hand-crank radios have a weather band.</p>
+
+<h2>For Longwood / Seminole County</h2>
+<div class="card">
+<div class="row"><span>Orlando transmitter (KIH63)</span><span class="big">162.475 MHz</span></div>
+<div class="row"><span>Daytona Beach (KIH26), backup</span><b>162.400 MHz</b></div>
+<div class="row"><span>Sumterville, backup</span><b>162.500 MHz</b></div>
+<div class="row"><span>Seminole County SAME code</span><b>012117</b></div>
+</div>
+<p class="mut">Start with 162.475. If it is faint, try 162.400. Range is roughly 40 miles from the transmitter.</p>
+
+<h2>The seven frequencies</h2>
+<div class="card">162.400, 162.425, 162.450, 162.475, 162.500, 162.525, 162.550 MHz.
+<p class="mut">Channel numbers differ between radios (the NWS lists 162.475 as channel 4, but some radios number them differently). Set or scan by frequency, or press SCAN and pick the strongest.</p></div>
+
+<h2>Alert radios and the county code</h2>
+<div class="card">
+<ul>
+<li>A SAME radio can wake you only for your county. Enter <b>012117</b> (Seminole). Neighboring counties are 012095 Orange, 012097 Osceola, 012069 Lake, 012127 Volusia.</li>
+<li>Many alerts cover nearby counties, so adding a neighbor is reasonable.</li>
+<li>Alerts are tested regularly, usually on a weekday late morning. A test is not a real warning.</li>
+<li>Alert radios use almost no power when idle. Keep fresh batteries.</li>
+</ul></div>
+
+<h2>If the signal is bad</h2>
+<div class="card">
+<ul>
+<li>Extend the antenna fully and move to a window or higher floor.</li>
+<li>Keep radios away from computers, chargers and fluorescent lights.</li>
+<li>Try AM and FM local news stations as a backup. During storms, local radio often runs continuous coverage.</li>
+</ul></div>
+<p class="mut">Frequencies and the Orlando transmitter details come from National Weather Service Melbourne notices. County codes are standard FIPS codes. Confirm with your radio's manual or weather.gov/nwr when you have internet.</p>
+</body></html>

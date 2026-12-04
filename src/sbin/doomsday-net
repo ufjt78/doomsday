@@ -1,0 +1,35 @@
+#!/bin/bash
+# Doomsday Wi-Fi mode switch.
+#   auto    : at boot. Stay on home Wi-Fi if it connects within ~60 s, otherwise start the open hotspot.
+#             If /boot/firmware/doomsday-ap.flag exists, always start the hotspot.
+#   ap [N]  : start the hotspot now. With N, switch back to home Wi-Fi after N minutes (safe test).
+#   client  : leave the hotspot and rejoin home Wi-Fi.
+#   status  : show wlan0 state.
+AP=doomsday-ap
+FLAG=/boot/firmware/doomsday-ap.flag
+home_profile() { nmcli -t -f NAME,TYPE con show | awk -F: -v ap="$AP" '$2=="802-11-wireless" && $1!=ap {print $1; exit}'; }
+connected() {
+  [ "$(nmcli -t -g GENERAL.STATE dev show wlan0 | cut -d' ' -f1)" = "100" ] &&
+  [ "$(nmcli -t -g GENERAL.CONNECTION dev show wlan0)" != "$AP" ]
+}
+case "$1" in
+  auto)
+    if [ -e "$FLAG" ]; then logger -t doomsday-net "flag file present, starting hotspot"; nmcli con up "$AP"; exit $?; fi
+    for i in $(seq 1 30); do connected && exit 0; sleep 2; done
+    logger -t doomsday-net "home Wi-Fi unavailable, starting hotspot"
+    nmcli con up "$AP" ;;
+  ap)
+    nmcli con up "$AP"
+    if [ -n "$2" ]; then
+      systemd-run --unit=doomsday-revert --on-active="${2}m" /usr/local/sbin/doomsday-net client
+    fi ;;
+  client)
+    systemctl stop doomsday-revert.timer 2>/dev/null
+    nmcli con down "$AP"
+    h=$(home_profile)
+    [ -n "$h" ] && nmcli con up "$h" ;;
+  status)
+    nmcli -t -f DEVICE,STATE,CONNECTION dev | grep wlan0 ;;
+  *)
+    echo "usage: doomsday-net auto|ap [minutes]|client|status"; exit 1 ;;
+esac

@@ -1,0 +1,37 @@
+server {
+    listen 80 default_server;
+    server_name _;
+    root /srv/www;
+    index index.html;
+    location /kiwix/ {
+        proxy_pass http://127.0.0.1:8080/kiwix/;
+        proxy_set_header Host $host;
+    }
+    location ~ ^/(generate_204|gen_204|hotspot-detect\.html|library/test/success\.html|ncsi\.txt|connecttest\.txt|success\.txt|canonical\.html)$ { return 302 http://10.42.0.1/; }
+    client_max_body_size 0;
+    location /docs/api/ {
+        proxy_pass http://127.0.0.1:8090;
+        proxy_http_version 1.1;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        client_body_timeout 3600s;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Host $host;
+    }
+    location = /search/api {
+        proxy_pass http://127.0.0.1:8090;
+        proxy_http_version 1.1;
+        proxy_read_timeout 150s;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Host $host;
+    }
+    location /docs/files/ {
+        alias /run/doomsday/persist/docs/;
+        autoindex off;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Content-Security-Policy $docs_csp always;
+    }
+    location / { try_files $uri $uri/ =404; }
+}

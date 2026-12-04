@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manuals and references - Doomsday</title>
+<style>
+:root{color-scheme:dark light;--bg:#101418;--fg:#e8edf2;--card:#1b222a;--acc:#ffb020;--mut:#9aa7b4}
+@media(prefers-color-scheme:light){:root{--bg:#f4f6f8;--fg:#14202b;--card:#fff;--mut:#58677a}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:14px;max-width:720px;margin:auto}
+a{color:var(--acc)}h1{margin:.2em 0}h2{font-size:1.05em;color:var(--acc);margin:18px 0 2px}
+a.doc{display:block;background:var(--card);color:var(--fg);text-decoration:none;border-radius:12px;padding:12px 14px;margin:8px 0}
+a.doc b{display:block}a.doc span{color:var(--mut);font-size:.88em}
+.mut{color:var(--mut);font-size:.9em}
+</style></head><body>
+<a href="/">&larr; Home</a>
+<h1>Manuals and references</h1>
+<p class="mut">PDFs you can open or save to your phone. Search inside all of them from the <a href="/search/">Search</a> page. More electronics, repair, how-to and trade libraries are in the <a href="/kiwix/">Library</a>.</p>
+<div id="out"><p class="mut">Loading...</p></div>
+<script>
+var T={army:['Army manuals','US Army field manuals: survival, first aid, sanitation, land navigation. Public domain.'],
+electronics:['Electronics and electrical','Free textbooks and military training manuals, from basic electricity to circuits.'],
+power:['Power and solar','Stand-alone solar and power references.'],
+food:['Food safety and canning','USDA home canning. Follow the tested times and pressures exactly.']};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+fetch('manifest.json').then(function(r){return r.json()}).then(function(m){
+  var g={};m.forEach(function(x){(g[x.cat]=g[x.cat]||[]).push(x)});
+  var h='';
+  Object.keys(T).forEach(function(k){
+    if(!g[k])return;
+    h+='<h2>'+T[k][0]+'</h2><p class="mut">'+T[k][1]+'</p>';
+    g[k].sort(function(a,b){return a.title<b.title?-1:1}).forEach(function(x){
+      h+='<a class="doc" href="'+esc(x.file)+'"><b>'+esc(x.title)+'</b><span>'+x.mb+' MB &middot; '+esc(x.credit)+'</span></a>'
+    })});
+  document.getElementById('out').innerHTML=h||'<p class="mut">Nothing here yet.</p>'
+}).catch(function(){document.getElementById('out').innerHTML='<p class="mut">Could not load the list.</p>'});
+</script>
+</body></html>

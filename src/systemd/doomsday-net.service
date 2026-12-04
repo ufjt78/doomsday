@@ -1,0 +1,9 @@
+[Unit]
+Description=Doomsday Wi-Fi mode (home Wi-Fi if present, otherwise open hotspot)
+After=NetworkManager.service
+Wants=NetworkManager.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/doomsday-net auto
+[Install]
+WantedBy=multi-user.target

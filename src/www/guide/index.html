@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Florida field guide - Doomsday</title>
+<style>
+:root{color-scheme:dark light;--bg:#101418;--fg:#e8edf2;--card:#1b222a;--acc:#ffb020;--mut:#9aa7b4;--red:#ff6b5e;--grn:#5fd38d;--blu:#6cb4ff;--pur:#c79bff}
+@media(prefers-color-scheme:light){:root{--bg:#f4f6f8;--fg:#14202b;--card:#fff;--mut:#58677a;--red:#c62828;--grn:#1b7f45;--blu:#1565c0;--pur:#6a1b9a}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:12px;max-width:760px;margin:auto}
+a{color:var(--acc)}h1{margin:.2em 0}
+.warn{background:#ff6b5e22;border:1px solid var(--red);border-radius:12px;padding:10px 12px;margin:10px 0}
+input{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid #8886;background:var(--card);color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:0;border-radius:999px;padding:8px 12px;background:var(--card);color:var(--fg);font:600 14px system-ui}
+.chip.on{background:var(--acc);color:#111}
+.card{background:var(--card);border-radius:14px;margin:10px 0;overflow:hidden}
+.card img{width:100%;max-height:260px;object-fit:cover;display:block;background:#0003}
+.body{padding:10px 12px}
+.name{font-weight:700;font-size:1.05em}.sci{font-style:italic;color:var(--mut);font-size:.9em}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:.78em;font-weight:700;margin:4px 0}
+.danger,.toxic{background:var(--red);color:#fff}.caution{background:var(--acc);color:#111}.ok{background:var(--grn);color:#fff}
+.invasive{background:var(--pur);color:#fff}.crop{background:var(--blu);color:#fff}
+.credit{color:var(--mut);font-size:.72em;margin-top:6px}
+.cal{margin:14px 0;font-size:.9em;color:var(--mut)}
+</style></head><body>
+<a href="/">&larr; Home</a>
+<h1>Florida field guide</h1>
+<div class="warn"><b>Never eat, drink, or use a plant or animal identified only from a photo.</b> Many safe and deadly species look alike. Use this as a memory aid, not proof. Wild food is for real emergencies, and only with certain identification.</div>
+<div class="warn"><b>Snakebite:</b> call 911. Keep the person calm and still, limb at heart level, remove rings and watches. No cutting, sucking, ice, tourniquet or alcohol. Do not try to catch or kill the snake.</div>
+<input id="q" type="search" placeholder="Search by name (try: snake, berry, tomato)" autocomplete="off">
+<div class="chips" id="chips"></div>
+<div id="list">Loading...</div>
+<p class="cal">Crop dates are typical Central Florida (around Orlando) planting windows, a rough guide. Local weather, frost and your soil matter. The Library has gardening Q&amp;A and the Self-Reliance videos for more.</p>
+<script>
+var CATS=[["all","All"],["animals","Snakes &amp; animals"],["toxic","Toxic plants"],["edible","Edible plants"],["invasive","Invasive"],["crops","Garden crops"]];
+var LABEL={danger:"DANGEROUS",toxic:"TOXIC",caution:"USE CAUTION",ok:"Generally safe when ripe",invasive:"INVASIVE",crop:"PLANTING GUIDE"};
+var data=[],cat="all";
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function draw(){
+  var q=document.getElementById("q").value.toLowerCase().trim(),h="";
+  data.forEach(function(r){
+    if(cat!=="all"&&r.cat!==cat)return;
+    if(q&&(r.name+" "+r.sci+" "+r.note).toLowerCase().indexOf(q)<0)return;
+    h+='<div class="card">'+(r.img?'<img loading="lazy" src="'+esc(r.img)+'" alt="'+esc(r.name)+'">':'')+
+      '<div class="body"><div class="name">'+esc(r.name)+'</div><div class="sci">'+esc(r.sci)+'</div>'+
+      '<span class="tag '+esc(r.flag)+'">'+esc(LABEL[r.flag]||r.flag)+'</span><div>'+esc(r.note)+'</div>'+
+      (r.credit?'<div class="credit">'+esc(r.credit)+'</div>':'')+'</div></div>';
+  });
+  document.getElementById("list").innerHTML=h||"Nothing matches.";
+}
+var c=document.getElementById("chips");
+CATS.forEach(function(x){var b=document.createElement("button");b.className="chip"+(x[0]==="all"?" on":"");b.innerHTML=x[1];
+  b.onclick=function(){cat=x[0];[].forEach.call(c.children,function(e){e.className="chip"});b.className="chip on";draw()};c.appendChild(b)});
+document.getElementById("q").oninput=draw;
+fetch("data.json").then(function(r){return r.json()}).then(function(d){data=d;draw()}).catch(function(){document.getElementById("list").textContent="Could not load data."});
+</script></body></html>

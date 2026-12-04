@@ -1,0 +1,3 @@
+#!/bin/bash
+# Rebuild the search index (guides, PDFs, audiobooks, pages, uploaded documents). Run with sudo.
+exec sudo -u doomsday nice -n 10 /usr/bin/python3 -I /usr/local/lib/doomsday/reindex.py "$@"

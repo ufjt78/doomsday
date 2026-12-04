@@ -1,0 +1,186 @@
+#!/bin/bash
+# Doomsday provisioner. Run as root on a fresh Raspberry Pi OS Lite card.
+#
+#   sudo ./provision/provision.sh install  --profile pi-zero   # software, services, hotspot
+#   sudo ./provision/provision.sh content                      # download + verify content for TIER
+#   sudo ./provision/provision.sh finalize                     # kiwix library, search index, self-test
+#   sudo ./provision/provision.sh lock                         # turn on the read-only root (reboot after)
+#
+# Every step is safe to re-run.
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+CMD="${1:-help}"; shift || true
+PROFILE_NAME=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --profile) PROFILE_NAME="$2"; shift 2 ;;
+    --config)  CONFIG_FILE="$2"; shift 2 ;;
+    *) echo "unknown option: $1"; exit 2 ;;
+  esac
+done
+CONFIG_FILE="${CONFIG_FILE:-$REPO/config/device.env}"
+
+say()  { printf '\n== %s\n' "$*"; }
+die()  { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || die "run as root (sudo)"
+[ "$CMD" != help ] || { sed -n '2,12p' "$0"; exit 0; }
+
+# ---- load config and profile ------------------------------------------------
+[ -f "$CONFIG_FILE" ] || die "missing $CONFIG_FILE (copy config/device.env.example and edit it)"
+# shellcheck disable=SC1090
+. "$CONFIG_FILE"
+if [ -z "$PROFILE_NAME" ] && [ -f /etc/doomsday/profile ]; then PROFILE_NAME="$(cat /etc/doomsday/profile)"; fi
+[ -n "$PROFILE_NAME" ] || die "pass --profile (pi-zero, pi3 or pi4)"
+[ -f "$REPO/profiles/$PROFILE_NAME.env" ] || die "unknown profile: $PROFILE_NAME"
+# shellcheck disable=SC1090
+. "$REPO/profiles/$PROFILE_NAME.env"
+: "${CONTENT_ROOT:=/srv}" "${TIER:=full}" "${REQUIRE_PIN:=1}" "${AP_CHANNEL:=6}" "${AP_SSID:=Doomsday}"
+: "${HOSTNAME:=doomsday}" "${WIFI_COUNTRY:=US}" "${TIMEZONE:=UTC}"
+
+mkdir -p /etc/doomsday
+echo "$PROFILE_NAME" > /etc/doomsday/profile
+
+# ---- install ----------------------------------------------------------------
+do_install() {
+  say "Profile: $PROFILE ($MODELS) -- $OS_NOTE"
+  arch="$(uname -m)"
+  [ "$arch" = "$EXPECT_ARCH" ] || echo "WARNING: this profile expects $EXPECT_ARCH but this system is $arch"
+
+  say "Packages"
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -y
+  apt-get install -y nginx aria2 jq rsync curl unzip python3 avahi-daemon poppler-utils network-manager iw
+
+  say "Kiwix"
+  if [ "$KIWIX_SOURCE" = apt ]; then
+    apt-get install -y kiwix-tools
+  else
+    [ -n "${KIWIX_BIN_DIR:-}" ] || die "profile $PROFILE needs KIWIX_BIN_DIR set in $CONFIG_FILE (directory holding kiwix-serve and kiwix-manage built for this CPU; see docs/ZERO-W.md)"
+    install -m 755 "$KIWIX_BIN_DIR/kiwix-serve"  /usr/local/bin/kiwix-serve
+    install -m 755 "$KIWIX_BIN_DIR/kiwix-manage" /usr/local/bin/kiwix-manage
+  fi
+  # Prove the binary runs on this CPU (an ARMv7 build crashes with "Illegal instruction" on a Zero)
+  kiwix-serve --version >/dev/null 2>&1 || die "kiwix-serve does not run on this CPU. See docs/ZERO-W.md"
+
+  say "System user and directories"
+  id doomsday >/dev/null 2>&1 || useradd --system --home-dir /var/lib/doomsday --create-home --shell /usr/sbin/nologin doomsday
+  mkdir -p "$CONTENT_ROOT"/{www,kiwix/zim,persist/docs}
+  chown -R doomsday:doomsday "$CONTENT_ROOT/kiwix" "$CONTENT_ROOT/persist"
+
+  say "Code and configuration"
+  install -d /usr/local/lib/doomsday
+  install -m 644 "$REPO"/src/lib/doomsday/*.py /usr/local/lib/doomsday/
+  install -m 755 "$REPO"/src/sbin/* /usr/local/sbin/
+  install -m 644 "$REPO"/src/systemd/*.service /etc/systemd/system/
+  install -m 440 "$REPO"/src/sudoers/doomsday-docs /etc/sudoers.d/doomsday-docs
+  visudo -cf /etc/sudoers.d/doomsday-docs >/dev/null || { rm -f /etc/sudoers.d/doomsday-docs; die "sudoers file invalid"; }
+  install -m 644 "$REPO"/src/nginx/doomsday.site /etc/nginx/sites-available/doomsday
+  install -m 644 "$REPO"/src/nginx/doomsday-docs-map.conf /etc/nginx/conf.d/doomsday-docs.conf
+  ln -sf /etc/nginx/sites-available/doomsday /etc/nginx/sites-enabled/doomsday
+  rm -f /etc/nginx/sites-enabled/default
+  # Quiet logs (they live in RAM when the root is read-only) and size workers to the model.
+  sed -i 's#^\(\s*\)access_log /var/log/nginx/access.log;#\1access_log off;#' /etc/nginx/nginx.conf
+  [ "${NGINX_WORKERS:-auto}" = auto ] || sed -i "s/^worker_processes .*/worker_processes ${NGINX_WORKERS};/" /etc/nginx/nginx.conf
+  install -d /etc/NetworkManager/dnsmasq-shared.d
+  install -m 644 "$REPO"/src/networkmanager/dnsmasq-doomsday.conf /etc/NetworkManager/dnsmasq-shared.d/doomsday.conf
+
+  say "Runtime settings"
+  no_pin=0; [ "$REQUIRE_PIN" = 1 ] || no_pin=1
+  printf 'DOOMSDAY_NO_PIN=%s\n' "$no_pin" > /etc/doomsday/runtime.env
+  install -d /etc/systemd/system/doomsday-web.service.d
+  printf '[Service]\nMemoryMax=%s\n' "$WEB_MEMORY_MAX" > /etc/systemd/system/doomsday-web.service.d/profile.conf
+  if [ "$REQUIRE_PIN" = 1 ] && [ -n "${UPLOAD_PIN:-}" ]; then /usr/local/sbin/doomsday-setpin "$UPLOAD_PIN"; fi
+  if [ "$REQUIRE_PIN" = 1 ] && [ -z "${UPLOAD_PIN:-}" ] && [ ! -s "$CONTENT_ROOT/persist/docs.pin" ]; then
+    echo "NOTE: REQUIRE_PIN=1 but UPLOAD_PIN is empty, so uploads stay disabled until you run: sudo doomsday-setpin <pin>"
+  fi
+
+  say "Pages"
+  rsync -a --exclude 'docs/files' "$REPO"/src/www/ "$CONTENT_ROOT/www/"
+  chown -R root:root "$CONTENT_ROOT/www"; chmod -R a+rX "$CONTENT_ROOT/www"
+
+  say "Identity and radio"
+  hostnamectl set-hostname "$HOSTNAME" || true
+  timedatectl set-timezone "$TIMEZONE" || true
+  raspi-config nonint do_wifi_country "$WIFI_COUNTRY" || true
+  rfkill unblock wifi || true
+
+  say "Hotspot profile"
+  nmcli con delete doomsday-ap >/dev/null 2>&1 || true
+  nmcli con add type wifi ifname wlan0 con-name doomsday-ap autoconnect no ssid "$AP_SSID" \
+    mode ap 802-11-wireless.band "${AP_BAND:-bg}" 802-11-wireless.channel "$AP_CHANNEL" 802-11-wireless.powersave 2 \
+    ipv4.method shared ipv4.addresses 10.42.0.1/24 ipv6.method disabled >/dev/null
+  if [ -n "${HOME_WIFI_SSID:-}" ]; then
+    nmcli con delete doomsday-home >/dev/null 2>&1 || true
+    nmcli con add type wifi ifname wlan0 con-name doomsday-home ssid "$HOME_WIFI_SSID" \
+      wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$HOME_WIFI_PSK" autoconnect yes >/dev/null
+  fi
+
+  say "Services"
+  systemctl daemon-reload
+  nginx -t
+  systemctl enable nginx doomsday-net doomsday-web kiwix avahi-daemon ssh
+  systemctl restart nginx doomsday-web
+  echo "install done. Next: provision.sh content"
+}
+
+# ---- content ----------------------------------------------------------------
+do_content() {
+  say "Downloading $TIER content into $CONTENT_ROOT (resumable; safe to stop and re-run)"
+  python3 "$REPO/tools/fetch_content.py" --root "$CONTENT_ROOT" --tier "$TIER" --manifest "$REPO/content/manifest.json"
+  say "Page data (manual list, audiobook list)"
+  install -d "$CONTENT_ROOT/www/ref" "$CONTENT_ROOT/www/audio"
+  [ ! -f "$REPO/content/ref-manifest.json" ] || install -m 644 "$REPO/content/ref-manifest.json" "$CONTENT_ROOT/www/ref/manifest.json"
+  [ ! -f "$REPO/content/audio-books.json" ]  || install -m 644 "$REPO/content/audio-books.json"  "$CONTENT_ROOT/www/audio/books.json"
+  say "Guide photos and map assets"
+  [ ! -x "$REPO/tools/build_guide.sh" ] || "$REPO/tools/build_guide.sh" "$CONTENT_ROOT"
+  [ ! -x "$REPO/tools/map_assets.sh" ]  || "$REPO/tools/map_assets.sh" "$CONTENT_ROOT/www/map"
+  chown -R doomsday:doomsday "$CONTENT_ROOT/kiwix"
+  chmod -R a+rX "$CONTENT_ROOT/www"
+}
+
+# ---- finalize ---------------------------------------------------------------
+do_finalize() {
+  say "Kiwix library"
+  cd "$CONTENT_ROOT/kiwix"
+  rm -f library.xml
+  shopt -s nullglob
+  for f in zim/*.zim; do kiwix-manage library.xml add "$f"; done
+  chown doomsday:doomsday library.xml
+  systemctl restart kiwix
+  say "Search index"
+  if [ "$INDEX_ON_DEVICE" = 1 ]; then
+    /usr/local/sbin/doomsday-reindex
+  elif [ -f "$REPO/content/index.db" ]; then
+    install -d -o doomsday -g doomsday "$CONTENT_ROOT/persist"
+    install -m 644 -o doomsday -g doomsday "$REPO/content/index.db" "$CONTENT_ROOT/persist/index.db"
+  else
+    echo "WARNING: no prebuilt content/index.db. Build one on a faster Pi (doomsday-reindex) and copy it here."
+  fi
+  say "Self-test"
+  "$REPO/tests/selftest.sh" || true
+}
+
+# ---- lock -------------------------------------------------------------------
+do_lock() {
+  if [ "${FORGET_SETUP_WIFI:-0}" = 1 ]; then
+    say "Forgetting the Wi-Fi networks used during setup (SSH over Wi-Fi will stop working)"
+    nmcli -t -f NAME,TYPE con show | awk -F: '$2=="802-11-wireless" && $1 !~ /^doomsday-/ {print $1}' | while read -r c; do
+      nmcli con delete "$c" || true
+    done
+    rm -f /etc/netplan/*wlan0*.yaml 2>/dev/null || true
+  fi
+  say "Enabling read-only root (takes effect after reboot)"
+  raspi-config nonint enable_overlayfs
+  echo "Reboot now:  sudo reboot"
+  echo "To change anything later: sudo raspi-config nonint disable_overlayfs, reboot, edit, enable again, reboot."
+}
+
+case "$CMD" in
+  install)  do_install ;;
+  content)  do_content ;;
+  finalize) do_finalize ;;
+  lock)     do_lock ;;
+  all)      do_install; do_content; do_finalize ;;
+  *) die "unknown command: $CMD (install | content | finalize | lock | all)" ;;
+esac

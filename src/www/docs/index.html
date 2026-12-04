@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My documents - Doomsday</title>
+<style>
+:root{color-scheme:dark light;--bg:#101418;--fg:#e8edf2;--card:#1b222a;--acc:#ffb020;--mut:#9aa7b4;--bad:#ff6b5e}
+@media(prefers-color-scheme:light){:root{--bg:#f4f6f8;--fg:#14202b;--card:#fff;--mut:#58677a}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:14px;max-width:720px;margin:auto}
+a{color:var(--acc)}h1{margin:.2em 0}h2{font-size:1.05em;color:var(--acc);margin:18px 0 6px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0}
+.row a{flex:1;min-width:0;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}.row a b{display:block}.row a span{color:var(--mut);font-size:.85em}
+.del{background:none;border:1px solid #8886;color:var(--bad);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85em}
+label{display:block;margin:10px 0 4px;color:var(--mut);font-size:.9em}
+input[type=password],input[type=text]{width:100%;padding:10px;font:inherit;border-radius:10px;border:1px solid #8886;background:var(--bg);color:var(--fg)}
+input[type=file]{width:100%;margin:10px 0;font:inherit}
+button.go{padding:10px 18px;font:inherit;font-weight:600;border-radius:12px;border:0;background:var(--acc);color:#14202b}
+progress{width:100%}
+.mut{color:var(--mut);font-size:.9em}.bad{color:var(--bad)}
+</style></head><body>
+<a href="/">&larr; Home</a>
+<h1>My documents</h1>
+<p class="mut">Files kept on this box and served to anyone on the Wi-Fi. Anyone connected can open them, so don't store IDs, account numbers or other sensitive papers here. Uploading and deleting may need a PIN, depending on how this device was set up.</p>
+<div id="list"><p class="mut">Loading...</p></div>
+
+<div class="card"><h2>Add documents</h2>
+<label for="pin" id="pinlabel" style="display:none">Upload PIN</label><input id="pin" type="hidden" value="x" inputmode="numeric" autocomplete="off">
+<label for="folder">Folder (optional, one level)</label><input id="folder" type="text" list="folders" placeholder="for example: Family, Manuals"><datalist id="folders"></datalist>
+<input id="files" type="file" multiple>
+<button class="go" id="go">Upload</button>
+<progress id="bar" value="0" max="100" hidden></progress>
+<p class="mut" id="status"></p>
+<p class="mut" id="free"></p>
+</div>
+<p class="mut">Documents are searchable from the <a href="/search/">Search</a> page (PDF, text, Word .docx and HTML files are indexed by content, other files by name).</p>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var pin=$('pin');if(false)pin.value='';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function human(n){return n>=1e9?(n/1e9).toFixed(1)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB'}
+function load(){
+  fetch('/docs/api/list').then(function(r){return r.json()}).then(function(d){
+    var g={};d.files.forEach(function(f){var i=f.path.indexOf('/');var k=i<0?'':f.path.slice(0,i);(g[k]=g[k]||[]).push(f)});
+    var keys=Object.keys(g).sort(),h='';
+    if(!keys.length)h='<p class="mut">No documents yet.</p>';
+    keys.forEach(function(k){
+      h+='<h2>'+(k?esc(k):'Documents')+'</h2>';
+      g[k].forEach(function(f){
+        var name=f.path.slice(f.path.indexOf('/')+1);if(!k)name=f.path;
+        h+='<div class="row"><a href="/docs/files/'+f.path.split('/').map(encodeURIComponent).join('/')+'"><b>'+esc(name)+'</b><span>'+human(f.size)+' &middot; '+new Date(f.mtime*1000).toLocaleDateString()+'</span></a><button class="del" data-p="'+esc(f.path)+'">Delete</button></div>';
+      })});
+    $('list').innerHTML=h;
+    $('free').textContent=d.free_gb+' GB free on the card. Largest file: '+d.max_mb+' MB.'+'';if(d.pin_required){pin.type='password';pin.value=sessionStorage.getItem('dpin')||'';$('pinlabel').style.display='block'};
+    var fl=$('folders');fl.innerHTML=keys.filter(Boolean).map(function(k){return '<option value="'+esc(k)+'">'}).join('');
+  })}
+$('list').addEventListener('click',function(e){
+  var p=e.target.getAttribute&&e.target.getAttribute('data-p');if(!p)return;
+  if(!pin.value){alert('Enter the upload PIN first (box below).');return}
+  if(!confirm('Delete '+p+'?'))return;
+  var x=new XMLHttpRequest();x.open('POST','/docs/api/delete');x.setRequestHeader('X-PIN',pin.value);
+  x.onload=function(){if(x.status==200)load();else{var m='Failed';try{m=JSON.parse(x.responseText).error}catch(e){}alert(m)}};
+  x.send(JSON.stringify({name:p}))
+});
+function up(fs,i,folder){
+  var st=$('status'),bar=$('bar');
+  if(i>=fs.length){st.textContent='Done: '+fs.length+' file(s) uploaded.';bar.hidden=true;$('files').value='';load();return}
+  var f=fs[i],name=(folder?folder+'/':'')+f.name,x=new XMLHttpRequest();
+  x.open('PUT','/docs/api/upload?name='+encodeURIComponent(name));x.setRequestHeader('X-PIN',pin.value);
+  bar.hidden=false;bar.value=0;st.className='mut';st.textContent='Uploading '+f.name+' ('+(i+1)+' of '+fs.length+')';
+  x.upload.onprogress=function(e){if(e.lengthComputable)bar.value=e.loaded/e.total*100};
+  x.onload=function(){
+    if(x.status==200){up(fs,i+1,folder)}
+    else{var m='Failed';try{m=JSON.parse(x.responseText).error}catch(e){}st.className='bad';st.textContent=f.name+': '+m;bar.hidden=true}
+  };
+  x.onerror=function(){st.className='bad';st.textContent='Network error. Check the Wi-Fi and try again.';bar.hidden=true};
+  x.send(f)
+}
+$('go').addEventListener('click',function(){
+  var fs=$('files').files;
+  if(!pin.value){$('status').className='bad';$('status').textContent='Enter the upload PIN.';return}
+  if(!fs.length){$('status').className='bad';$('status').textContent='Choose one or more files first.';return}
+  sessionStorage.setItem('dpin',pin.value);
+  up(Array.prototype.slice.call(fs),0,$('folder').value.replace(/[\\\/]/g,'').trim())
+});
+load();
+</script>
+</body></html>

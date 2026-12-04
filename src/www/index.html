@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doomsday</title>
+<style>
+:root{color-scheme:dark light;--bg:#101418;--fg:#e8edf2;--card:#1b222a;--acc:#ffb020;--mut:#9aa7b4;--bad:#ff6b5e;--ok:#5fd38d}
+@media(prefers-color-scheme:light){:root{--bg:#f4f6f8;--fg:#14202b;--card:#fff;--mut:#58677a}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:14px;max-width:720px;margin:auto}
+h1{margin:.2em 0}h2{margin:.2em 0 .5em;font-size:1.1em;color:var(--acc)}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+a.btn{display:block;background:var(--card);color:var(--fg);text-decoration:none;padding:16px 10px;border-radius:14px;text-align:center;font-weight:600;border:1px solid #0003}
+a.btn small{display:block;font-weight:400;color:var(--mut);font-size:.8em}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #8883}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut);font-size:.9em}
+details summary{cursor:pointer;font-weight:600;padding:4px 0}
+</style></head><body>
+<h1>Doomsday</h1>
+<p class="mut">Offline library. No internet needed. Nothing here is sent anywhere.</p>
+
+<form action="/search/" method="get" style="margin:12px 0;display:flex;gap:8px"><input name="q" type="search" placeholder="Search everything..." style="flex:1;font-size:18px;padding:12px;border-radius:12px;border:1px solid #8886;background:#fff;color:#000"><button style="font-size:18px;padding:0 16px;border-radius:12px;border:0;background:#ffb020;color:#000">Go</button></form>
+<div class="grid">
+<a class="btn" href="/kiwix/">Library<small>Wikipedia, medicine, how-to</small></a>
+<a class="btn" href="/kiwix/content/mdwiki_en_all_maxi_2025-11">Medical<small>MDWiki + pictures</small></a>
+<a class="btn" href="/map/">Florida map<small>offline, GPS works</small></a>
+<a class="btn" href="/guide/">Field guide<small>plants, hazards, crops</small></a>
+<a class="btn" href="/garden/">Gardening<small>UF/IFAS guides, Central FL calendar</small></a>
+<a class="btn" href="/local/">Local help<small>Seminole County guides</small></a>
+<a class="btn" href="/radio/">Weather radio<small>frequencies and setup</small></a>
+<a class="btn" href="/audio/">Audiobooks<small>stream or download</small></a>
+<a class="btn" href="/search/">Search<small>all content at once</small></a>
+<a class="btn" href="/ref/">Manuals<small>Army field guides, electronics</small></a>
+<a class="btn" href="/solar/">Off-grid solar<small>reuse your panels</small></a>
+<a class="btn" href="/food/">Pantry recipes<small>shelf-stable meals</small></a>
+<a class="btn" href="/docs/">My documents<small>upload and read your own files</small></a>
+</div>
+
+<div class="card"><h2>Phone numbers</h2>
+<div class="row"><span>Emergency</span><b>911</b></div>
+<div class="row"><span>Poison Control</span><b>1-800-222-1222</b></div>
+<div class="row"><span>Community help (United Way)</span><b>211</b></div>
+<div class="row"><span>City of Longwood information line</span><b>407-260-3478</b></div>
+<div class="row"><span>Duke Energy outages</span><b>1-800-228-8485</b></div>
+<div class="row"><span>FPL outages</span><b>1-800-468-8243</b></div>
+<div class="row"><span>Florida road conditions</span><b>511</b></div>
+<p class="mut">If calls fail, text. Texts often get through when calls do not.</p>
+</div>
+
+<div class="card"><h2>Quick cards</h2>
+<details><summary>Hurricane: before and after</summary>
+<ul><li>Evacuate if told to. Know your zone.</li><li>After: stay out of floodwater. It can carry sewage and live power lines.</li><li>Treat every downed line as live.</li><li>Take photos of damage before cleanup.</li></ul></details>
+<details><summary>Generator safety</summary>
+<ul><li>Outdoors only, well away from doors, windows and vents. Carbon monoxide kills.</li><li>Never backfeed into a house outlet.</li><li>Let it cool before refueling.</li></ul></details>
+<details><summary>Water</summary>
+<ul><li>Plan about 1 gallon per person per day.</li><li>Boil water at a full rolling boil for 1 minute. Let it cool.</li><li>No fuel? Plain unscented household bleach: 8 drops per gallon of clear water, wait 30 minutes (check the label says 5-9% sodium hypochlorite).</li></ul></details>
+<details><summary>Heat</summary>
+<ul><li>Hot, dizzy, confused, or not sweating: heat stroke. Call 911, cool the person with water and shade.</li><li>Never leave people or pets in a car.</li></ul></details>
+<details><summary>Snakebite</summary>
+<ul><li>Call 911. Keep still, keep the limb at heart level, remove rings.</li><li>No cutting, sucking, ice, or tourniquet.</li></ul></details>
+<details><summary>Chainsaw and cleanup</summary>
+<ul><li>Gloves, eye protection, boots. Watch for tension in fallen trees.</li><li>Ladders and roofs are a top cause of injury after storms.</li></ul></details>
+</div>
+
+</body></html>

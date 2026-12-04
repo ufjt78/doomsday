@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search - Doomsday</title>
+<style>
+:root{color-scheme:dark light;--bg:#101418;--fg:#e8edf2;--card:#1b222a;--acc:#ffb020;--mut:#9aa7b4}
+@media(prefers-color-scheme:light){:root{--bg:#f4f6f8;--fg:#14202b;--card:#fff;--mut:#58677a}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:14px;max-width:720px;margin:auto}
+a{color:var(--acc)}h1{margin:.2em 0}h2{font-size:1.05em;color:var(--acc);margin:18px 0 6px}
+form{display:flex;gap:8px}
+input[type=search]{flex:1;min-width:0;padding:12px;font:inherit;border-radius:12px;border:1px solid #8886;background:var(--card);color:var(--fg)}
+button{padding:0 16px;font:inherit;font-weight:600;border-radius:12px;border:0;background:var(--acc);color:#14202b}
+select{font:inherit;background:var(--card);color:var(--fg);border:1px solid #8886;border-radius:8px;padding:4px}
+a.res{display:block;background:var(--card);color:var(--fg);text-decoration:none;border-radius:12px;padding:10px 14px;margin:8px 0}
+a.res b.t{display:block}a.res .sec{display:block;color:var(--acc);font-size:.8em}
+a.res .sn{display:block;color:var(--mut);font-size:.88em;overflow-wrap:anywhere}a.res .sn b{color:var(--fg)}
+.mut{color:var(--mut);font-size:.9em}
+</style></head><body>
+<a href="/">&larr; Home</a>
+<h1>Search everything</h1>
+<form id="f"><input id="q" type="search" placeholder="Search guides, manuals, books, libraries" autocomplete="off" autofocus><button>Search</button></form>
+<p class="mut">Big libraries: <select id="k"><option value="practical">Practical (faster, skips Wikipedia)</option><option value="all">Everything, including Wikipedia</option></select></p>
+
+<h2>On this box</h2>
+<p class="mut">Field guide, manuals, gardening, local help, audiobooks and your own documents. Results appear as you type.</p>
+<div id="local"></div>
+
+<h2>Libraries</h2>
+<p class="mut">Encyclopedias, medical, repair and how-to libraries. Press Search. This can take up to a minute on this small computer.</p>
+<div id="kiwix"></div>
+
+<script>
+var q=document.getElementById('q'),L=document.getElementById('local'),K=document.getElementById('kiwix'),sel=document.getElementById('k');
+var lc=null,kc=null,tick=null,deb=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function card(r){return '<a class="res" href="'+esc(r.url)+'"><b class="t">'+esc(r.title)+'</b><span class="sec">'+esc(r.section||'')+'</span><span class="sn">'+(r.snippet||'')+'</span></a>'}
+function runLocal(){
+  var v=q.value.trim();if(lc)lc.abort();
+  if(v.length<2){L.innerHTML='';return}
+  lc=new AbortController();
+  fetch('/search/api?scope=local&q='+encodeURIComponent(v),{signal:lc.signal}).then(function(r){return r.json()}).then(function(d){
+    L.innerHTML=d.items.length?d.items.map(card).join(''):'<p class="mut">Nothing found in the guides, manuals and documents.</p>'
+  }).catch(function(){})
+}
+function runKiwix(){
+  var v=q.value.trim();if(v.length<2)return;
+  if(kc)kc.abort();kc=new AbortController();clearInterval(tick);
+  var s=Date.now();
+  K.innerHTML='<p class="mut">Searching the libraries... 0 s</p>';
+  tick=setInterval(function(){K.innerHTML='<p class="mut">Searching the libraries... '+Math.round((Date.now()-s)/1000)+' s</p>'},1000);
+  fetch('/search/api?scope=kiwix&k='+sel.value+'&q='+encodeURIComponent(v),{signal:kc.signal}).then(function(r){return r.json()}).then(function(d){
+    clearInterval(tick);var h='';
+    if(d.error)h+='<p class="mut">'+esc(d.error)+'</p>';
+    if(d.items&&d.items.length)h+='<p class="mut">'+esc(d.total||'')+' matches. Showing the best '+d.items.length+'.</p>'+d.items.map(card).join('');
+    else if(!d.error)h+='<p class="mut">Nothing found in the libraries.</p>';
+    K.innerHTML=h
+  }).catch(function(e){clearInterval(tick);if(e.name!=='AbortError')K.innerHTML='<p class="mut">Library search failed. Try again.</p>'})
+}
+q.addEventListener('input',function(){clearTimeout(deb);deb=setTimeout(runLocal,250)});
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();runLocal();runKiwix()});
+var m=/[?&]q=([^&]*)/.exec(location.search);
+if(m){q.value=decodeURIComponent(m[1].replace(/\+/g,' '));runLocal();runKiwix()}
+</script>
+</body></html>

@@ -1,0 +1,12 @@
+[Unit]
+Description=Kiwix offline library
+After=network.target
+
+[Service]
+User=doomsday
+Group=doomsday
+ExecStart=/usr/bin/env kiwix-serve --library --address=127.0.0.1 --port=8080 --urlRootLocation=/kiwix --nolibrarybutton /srv/kiwix/library.xml
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
