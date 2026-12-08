@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Doomsday helper: document upload API and universal search, behind nginx on 127.0.0.1:8090."""
-import hmac
 import html
 import json
 import os
@@ -17,12 +16,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dsearch as ds  # noqa: E402
 
-NO_PIN = os.environ.get("DOOMSDAY_NO_PIN", "0") == "1"  # set via /etc/doomsday/runtime.env
-PINFILE = ds.PERSIST + "/docs.pin"
 MAX_UPLOAD = 2 * 1024 ** 3
 MIN_FREE = 3 * 1024 ** 3
 KIWIX = "http://127.0.0.1:8080/kiwix"
-FAILS = {}
 _names = [0.0, []]
 
 
@@ -153,36 +149,13 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
-    def pin_ok(self):
-        if NO_PIN:
-            return True
-        ip = self.headers.get("X-Real-IP") or self.client_address[0]
-        cnt, until = FAILS.get(ip, (0, 0))
-        if until > time.time():
-            self.send_json(429, {"error": "Too many wrong PINs. Wait a couple of minutes."})
-            return False
-        try:
-            pin = open(PINFILE).read().strip()
-        except OSError:
-            pin = ""
-        if not pin:
-            self.send_json(503, {"error": "Uploads are off: no PIN has been set."})
-            return False
-        if hmac.compare_digest(pin.encode(), (self.headers.get("X-PIN") or "").encode()):
-            FAILS.pop(ip, None)
-            return True
-        cnt += 1
-        FAILS[ip] = (cnt, time.time() + 120 if cnt >= 5 else 0)
-        self.send_json(403, {"error": "Wrong PIN."})
-        return False
-
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(u.query)
         if u.path == "/docs/api/list":
             free = shutil.disk_usage(ds.DOCS).free
             self.send_json(200, {"files": list_docs(), "free_gb": round(free / 1e9, 1),
-                                 "max_mb": MAX_UPLOAD // 2 ** 20, "pin_set": os.path.exists(PINFILE), "pin_required": not NO_PIN})
+                                 "max_mb": MAX_UPLOAD // 2 ** 20})
         elif u.path == "/search/api":
             q = (qs.get("q", [""])[0] or "")[:200].strip()
             if not q:
@@ -201,8 +174,6 @@ class H(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         if u.path != "/docs/api/upload":
             return self.send_json(404, {"error": "not found"})
-        if not self.pin_ok():
-            return
         rel = clean_rel(urllib.parse.parse_qs(u.query).get("name", [""])[0])
         if not rel:
             return self.send_json(400, {"error": "Bad file name."})
@@ -245,8 +216,6 @@ class H(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         if u.path != "/docs/api/delete":
             return self.send_json(404, {"error": "not found"})
-        if not self.pin_ok():
-            return
         try:
             n = min(int(self.headers.get("Content-Length", "0")), 4096)
             name = json.loads(self.rfile.read(n).decode("utf-8")).get("name", "")
