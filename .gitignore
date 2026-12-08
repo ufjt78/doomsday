@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 content/index.db
 /downloads/
+/vendor/
