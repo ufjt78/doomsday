@@ -6,6 +6,9 @@
 #   sudo ./provision/provision.sh finalize                     # kiwix library, search index, self-test
 #   sudo ./provision/provision.sh lock                         # turn on the read-only root (reboot after)
 #
+#   sudo ./provision/provision.sh all      --profile pi-zero   # install + content + finalize
+#
+# Most people should use ./install.sh instead, which picks the profile and runs everything.
 # Every step is safe to re-run.
 set -euo pipefail
 
@@ -24,7 +27,7 @@ CONFIG_FILE="${CONFIG_FILE:-$REPO/config/device.env}"
 say()  { printf '\n== %s\n' "$*"; }
 die()  { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || die "run as root (sudo)"
-[ "$CMD" != help ] || { sed -n '2,12p' "$0"; exit 0; }
+[ "$CMD" != help ] || { sed -n '2,14p' "$0"; exit 0; }
 
 # ---- load config and profile ------------------------------------------------
 [ -f "$CONFIG_FILE" ] || die "missing $CONFIG_FILE (copy config/device.env.example and edit it)"
@@ -35,7 +38,7 @@ if [ -z "$PROFILE_NAME" ] && [ -f /etc/doomsday/profile ]; then PROFILE_NAME="$(
 [ -f "$REPO/profiles/$PROFILE_NAME.env" ] || die "unknown profile: $PROFILE_NAME"
 # shellcheck disable=SC1090
 . "$REPO/profiles/$PROFILE_NAME.env"
-: "${CONTENT_ROOT:=/srv}" "${TIER:=full}" "${REQUIRE_PIN:=1}" "${AP_CHANNEL:=6}" "${AP_SSID:=Doomsday}"
+: "${CONTENT_ROOT:=/srv}" "${TIER:=full}" "${AP_CHANNEL:=6}" "${AP_SSID:=Doomsday}"
 : "${HOSTNAME:=doomsday}" "${WIFI_COUNTRY:=US}" "${TIMEZONE:=UTC}"
 
 mkdir -p /etc/doomsday
@@ -53,15 +56,33 @@ do_install() {
   apt-get install -y nginx aria2 jq rsync curl unzip python3 avahi-daemon poppler-utils network-manager iw
 
   say "Kiwix"
-  if [ "$KIWIX_SOURCE" = apt ]; then
-    apt-get install -y kiwix-tools
-  else
-    [ -n "${KIWIX_BIN_DIR:-}" ] || die "profile $PROFILE needs KIWIX_BIN_DIR set in $CONFIG_FILE (directory holding kiwix-serve and kiwix-manage built for this CPU; see docs/ZERO-W.md)"
+  if [ -n "${KIWIX_BIN_DIR:-}" ]; then
     install -m 755 "$KIWIX_BIN_DIR/kiwix-serve"  /usr/local/bin/kiwix-serve
     install -m 755 "$KIWIX_BIN_DIR/kiwix-manage" /usr/local/bin/kiwix-manage
+  elif [ "$KIWIX_SOURCE" = apt ]; then
+    apt-get install -y kiwix-tools
+  elif [ "$KIWIX_SOURCE" = release ]; then
+    # Official Kiwix build, pinned by version and checked against the sha256 recorded in the profile.
+    if ! kiwix-serve --version 2>/dev/null | grep -q "$KIWIX_RELEASE_VERSION"; then
+      t="$(mktemp -d)"
+      curl -fL --retry 5 -o "$t/kiwix.tar.gz" "$KIWIX_RELEASE_URL"
+      echo "$KIWIX_RELEASE_SHA256  $t/kiwix.tar.gz" | sha256sum -c - || die "kiwix download failed its checksum"
+      tar -xzf "$t/kiwix.tar.gz" -C "$t"
+      install -m 755 "$t"/kiwix-tools_*/kiwix-serve  /usr/local/bin/kiwix-serve
+      install -m 755 "$t"/kiwix-tools_*/kiwix-manage /usr/local/bin/kiwix-manage
+      rm -rf "$t"
+    fi
+  else
+    die "unknown KIWIX_SOURCE=$KIWIX_SOURCE"
   fi
-  # Prove the binary runs on this CPU (an ARMv7 build crashes with "Illegal instruction" on a Zero)
+  # Prove kiwix-serve really runs on this CPU before downloading any content: start it, fetch a page, stop it.
   kiwix-serve --version >/dev/null 2>&1 || die "kiwix-serve does not run on this CPU. See docs/ZERO-W.md"
+  t="$(mktemp -d)"; echo '<library version="20110515"></library>' > "$t/library.xml"
+  kiwix-serve --port 8099 --address 127.0.0.1 --library "$t/library.xml" > "$t/log" 2>&1 & kpid=$!
+  ok=0; for _ in $(seq 1 30); do sleep 1; curl -fs -o /dev/null http://127.0.0.1:8099/ && { ok=1; break; }; done
+  kill "$kpid" 2>/dev/null || true; wait "$kpid" 2>/dev/null || true
+  [ "$ok" = 1 ] || { cat "$t/log"; rm -rf "$t"; die "kiwix-serve started but did not serve a page on this CPU. See docs/ZERO-W.md"; }
+  rm -rf "$t"; echo "kiwix-serve works on this CPU"
 
   say "System user and directories"
   id doomsday >/dev/null 2>&1 || useradd --system --home-dir /var/lib/doomsday --create-home --shell /usr/sbin/nologin doomsday
@@ -86,14 +107,8 @@ do_install() {
   install -m 644 "$REPO"/src/networkmanager/dnsmasq-doomsday.conf /etc/NetworkManager/dnsmasq-shared.d/doomsday.conf
 
   say "Runtime settings"
-  no_pin=0; [ "$REQUIRE_PIN" = 1 ] || no_pin=1
-  printf 'DOOMSDAY_NO_PIN=%s\n' "$no_pin" > /etc/doomsday/runtime.env
   install -d /etc/systemd/system/doomsday-web.service.d
   printf '[Service]\nMemoryMax=%s\n' "$WEB_MEMORY_MAX" > /etc/systemd/system/doomsday-web.service.d/profile.conf
-  if [ "$REQUIRE_PIN" = 1 ] && [ -n "${UPLOAD_PIN:-}" ]; then /usr/local/sbin/doomsday-setpin "$UPLOAD_PIN"; fi
-  if [ "$REQUIRE_PIN" = 1 ] && [ -z "${UPLOAD_PIN:-}" ] && [ ! -s "$CONTENT_ROOT/persist/docs.pin" ]; then
-    echo "NOTE: REQUIRE_PIN=1 but UPLOAD_PIN is empty, so uploads stay disabled until you run: sudo doomsday-setpin <pin>"
-  fi
 
   say "Pages"
   rsync -a --exclude 'docs/files' "$REPO"/src/www/ "$CONTENT_ROOT/www/"
@@ -133,8 +148,8 @@ do_content() {
   [ ! -f "$REPO/content/ref-manifest.json" ] || install -m 644 "$REPO/content/ref-manifest.json" "$CONTENT_ROOT/www/ref/manifest.json"
   [ ! -f "$REPO/content/audio-books.json" ]  || install -m 644 "$REPO/content/audio-books.json"  "$CONTENT_ROOT/www/audio/books.json"
   say "Guide photos and map assets"
-  [ ! -x "$REPO/tools/build_guide.sh" ] || "$REPO/tools/build_guide.sh" "$CONTENT_ROOT"
-  [ ! -x "$REPO/tools/map_assets.sh" ]  || "$REPO/tools/map_assets.sh" "$CONTENT_ROOT/www/map"
+  [ ! -f "$REPO/tools/build_guide.sh" ] || bash "$REPO/tools/build_guide.sh" "$CONTENT_ROOT"
+  [ ! -f "$REPO/tools/map_assets.sh" ]  || bash "$REPO/tools/map_assets.sh" "$CONTENT_ROOT/www/map"
   chown -R doomsday:doomsday "$CONTENT_ROOT/kiwix"
   chmod -R a+rX "$CONTENT_ROOT/www"
 }
@@ -158,7 +173,7 @@ do_finalize() {
     echo "WARNING: no prebuilt content/index.db. Build one on a faster Pi (doomsday-reindex) and copy it here."
   fi
   say "Self-test"
-  "$REPO/tests/selftest.sh" || true
+  bash "$REPO/tests/selftest.sh" || true
 }
 
 # ---- lock -------------------------------------------------------------------
