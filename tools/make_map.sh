@@ -4,8 +4,8 @@
 #
 # Uses the official go-pmtiles tool (pinned version, checksum-verified) and reads only the parts of the
 # world file it needs, so it downloads roughly the size of the result (a few hundred MB per state).
-# go-pmtiles has no build for ARMv6 (Pi Zero / Pi 1). On those, copy the map file from any 64-bit Pi
-# or Linux PC that has run this script (see docs/REGIONS.md). The map page says so if it is missing.
+# go-pmtiles has no build for ARMv6 (Pi Zero / Pi 1). On those, set MAP_FROM=http://<another doomsday>
+# to copy the file from a working device on the same network, or copy it by hand (docs/REGIONS.md).
 set -euo pipefail
 ROOT="${1:-/srv}"; REPO="${2:?repo}"; REGION="${3:?region}"
 PMTILES_VERSION=1.31.2
@@ -22,6 +22,15 @@ print(m["file"], ",".join(str(x) for x in m["bbox"]), m.get("maxzoom",14))' "$RE
 OUT="$ROOT/www/map/$FILE"
 if [ -s "$OUT" ]; then echo "map: $FILE already present, skipping (delete it to rebuild)"; exit 0; fi
 
+# Copy the map from another Doomsday on the network instead of cutting it (the only way on a Pi Zero).
+if [ -n "${MAP_FROM:-}" ]; then
+  echo "map: copying $FILE from $MAP_FROM"
+  mkdir -p "$ROOT/www/map"
+  if curl -fL --retry 5 -C - -o "$OUT.part" "${MAP_FROM%/}/map/$FILE"; then
+    mv "$OUT.part" "$OUT"; chmod a+r "$OUT"; echo "map: done, $(du -h "$OUT" | cut -f1)"; exit 0
+  fi
+  echo "map: could not copy from $MAP_FROM; trying to cut it here instead"
+fi
 arch="$(uname -m)"
 if [ -z "${SHA[$arch]:-}" ]; then
   echo "map: no pmtiles tool for $arch. Copy $FILE into $ROOT/www/map/ from a 64-bit machine (docs/REGIONS.md)."

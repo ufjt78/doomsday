@@ -13,6 +13,7 @@
 #   (the hostname defaults to the one you set in Raspberry Pi Imager)
 #   FORGET_SETUP_WIFI=1   forget the Wi-Fi used during setup (for a device you give away)
 #   NO_LOCK=1             leave the root filesystem writable at the end
+#   MAP_FROM=http://192.168.1.20   copy the state map from another Doomsday on the network (needed on a Pi Zero)
 #   DOOMSDAY_REPO=<git url>  DOOMSDAY_BRANCH=<tag or branch> (default: the newest release tag)
 # Example:  curl -fsSL .../install.sh | sudo REGION=TN AP_SSID=Doomsday-2 FORGET_SETUP_WIFI=1 bash
 #
@@ -85,7 +86,7 @@ if [ "$new_cfg" = 1 ] && [ -z "${TIMEZONE:-}" ]; then
 fi
 echo "Region: $REGION"
 [ -z "${DOOMSDAY_HOSTNAME:-}" ] || setcfg HOSTNAME "$DOOMSDAY_HOSTNAME"
-for k in AP_SSID AP_CHANNEL TIER TIMEZONE WIFI_COUNTRY FORGET_SETUP_WIFI CONTENT_ROOT; do
+for k in AP_SSID AP_CHANNEL TIER TIMEZONE WIFI_COUNTRY FORGET_SETUP_WIFI CONTENT_ROOT MAP_FROM; do
   v="${!k-}"; [ -z "$v" ] || setcfg "$k" "$v"
 done
 chmod 600 "$cfg"

@@ -41,6 +41,10 @@ To change anything permanent: `sudo raspi-config nonint disable_overlayfs`, rebo
 ## Security model
 
 * The hotspot is open on purpose (no password to remember in an emergency). Treat everything on the device as public.
+* Anyone on the hotspot can start an update from the Update page. It needs a Wi-Fi network with internet and
+  typing UPDATE, runs at most once per 10 minutes, and installs only tagged releases from GitHub over HTTPS with
+  checksummed downloads, so the realistic misuse is taking the device offline for a while. The Wi-Fi password
+  is passed on stdin to `doomsday-update` (one sudoers rule) and deleted after the update.
 * There is no upload PIN: anyone on the Wi-Fi can upload to and delete from `/docs/`. The size and free-space limits below are the only guard.
 * Uploaded files are served with `X-Content-Type-Options: nosniff`; HTML, SVG and XML are served with a CSP `sandbox`
   so an uploaded page cannot run scripts against the site.

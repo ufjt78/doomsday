@@ -5,6 +5,7 @@
 #   sudo doomsday-update --wifi "Home WiFi"  join this network just for the update (asks for the password)
 #   sudo doomsday-update --version v2.1.0    a specific release instead of the newest
 #   sudo doomsday-update --check             only show the installed and newest versions
+#   doomsday-update --web                    used by the Update page: reads {"ssid":..,"psk":..} on stdin
 #
 # When the card is locked (read-only), the update unlocks it, reboots, updates in the background,
 # locks it again and reboots. Uploaded documents are kept. Expect anything from 10 minutes (code only)
@@ -23,13 +24,14 @@ latest_tag() { git -C "$REPO" ls-remote --tags --refs --sort=-v:refname origin '
 [ "$(id -u)" = 0 ] || die "run with sudo"
 [ -d "$REPO/.git" ] || die "$REPO is not a git checkout. This device was built before updates existed; see docs/UPDATING.md"
 
-STAGE=1 WIFI="" WANT=""
+STAGE=1 WIFI="" WANT="" WEB=0 pw=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --wifi) WIFI="$2"; shift 2 ;;
     --version) WANT="$2"; shift 2 ;;
     --check) echo "installed: $(cat "$REPO/VERSION" 2>/dev/null)"; echo "newest:    $(latest_tag || echo unknown - no internet?)"; exit 0 ;;
     --stage2) STAGE=2; shift ;;
+    --web) WEB=1; shift ;;
     *) die "unknown option $1 (see the top of this script)" ;;
   esac
 done
@@ -37,8 +39,18 @@ done
 # ---------------------------------------------------------------- stage 1: owner runs this
 if [ "$STAGE" = 1 ]; then
   mkdir -p "$STATE"; : > "$STATE/log"
-  if [ -n "$WIFI" ]; then
+  if [ "$WEB" = 1 ]; then
+    [ ! -f "$STATE/pending" ] || die "an update is already pending"
+    req="$(head -c 4096)"
+    WIFI="$(printf '%s' "$req" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["ssid"])')"
+    pw="$(printf '%s' "$req" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("psk",""))')"
+    unset req
+    [ -n "$WIFI" ] || die "no network name"
+    log "update requested from the Update page"
+  elif [ -n "$WIFI" ]; then
     read -rsp "Password for $WIFI (blank for an open network): " pw </dev/tty; echo
+  fi
+  if [ -n "$WIFI" ]; then
     nmcli con delete "$WIFI_CON" >/dev/null 2>&1 || true
     if [ -n "$pw" ]; then
       nmcli con add type wifi ifname wlan0 con-name "$WIFI_CON" ssid "$WIFI" autoconnect no wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$pw" >/dev/null

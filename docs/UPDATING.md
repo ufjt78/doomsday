@@ -2,7 +2,12 @@
 
 ## For the person who has the device
 
-Connect it to a network with internet once, then run one command over SSH (or with a keyboard and screen):
+**From a phone:** join the Doomsday Wi-Fi, open the home page, tap **Update**, enter the name and password of a
+Wi-Fi network that has internet (home Wi-Fi or a phone hotspot), type UPDATE and tap Update now. The Doomsday
+Wi-Fi goes away while it works and comes back when it is done. Reopen the Update page afterwards to see the
+version and the log.
+
+**Over SSH** (or with a keyboard and screen):
 
 ```
 sudo doomsday-update --wifi "Your WiFi name"

@@ -1,1 +1,2 @@
 doomsday ALL=(root) NOPASSWD: /usr/bin/mount -o remount\,rw /media/root-ro, /usr/bin/mount -o remount\,ro /media/root-ro
+doomsday ALL=(root) NOPASSWD: /usr/local/sbin/doomsday-update --web

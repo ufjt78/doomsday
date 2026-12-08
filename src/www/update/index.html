@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Update - Doomsday</title>
+<style>
+:root{color-scheme:dark light;--bg:#101418;--fg:#e8edf2;--card:#1b222a;--acc:#ffb020;--mut:#9aa7b4;--bad:#ff6b5e;--ok:#5fd38d}
+@media(prefers-color-scheme:light){:root{--bg:#f4f6f8;--fg:#14202b;--card:#fff;--mut:#58677a;--bad:#c62828;--ok:#1b7f45}}
+*{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:14px;max-width:720px;margin:auto}
+a{color:var(--acc)}h1{margin:.2em 0}h2{font-size:1.05em;color:var(--acc);margin:18px 0 6px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
+.warn{border:1px solid var(--bad);border-radius:12px;padding:10px 12px;margin:10px 0}
+label{display:block;margin:10px 0 4px;color:var(--mut);font-size:.9em}
+input{width:100%;padding:10px;font:inherit;border-radius:10px;border:1px solid #8886;background:var(--bg);color:var(--fg)}
+button{margin-top:12px;padding:10px 18px;font:inherit;font-weight:600;border-radius:12px;border:0;background:var(--acc);color:#14202b}
+pre{white-space:pre-wrap;font-size:.8em;color:var(--mut)}
+.mut{color:var(--mut);font-size:.9em}.bad{color:var(--bad)}.ok{color:var(--ok)}
+</style></head><body>
+<a href="/">&larr; Home</a>
+<h1>Update Doomsday</h1>
+<div class="card"><b>Installed version:</b> <span id="ver">...</span><div id="busy" class="mut"></div></div>
+
+<div class="warn">
+<b>Read this first.</b> Updating needs a Wi-Fi network that has internet, like a home or phone hotspot.
+While it updates, <b>the Doomsday Wi-Fi disappears</b> and your phone will disconnect. It comes back by itself
+when the update is done: about 10 minutes if only the pages changed, several hours if there is new library content.
+Do not unplug it while it updates. Nothing you uploaded is lost.
+</div>
+
+<div class="card">
+<h2>Start an update</h2>
+<label for="ssid">Wi-Fi network name (with internet)</label><input id="ssid" type="text" autocomplete="off" autocapitalize="off">
+<label for="psk">Wi-Fi password (empty for an open network)</label><input id="psk" type="password" autocomplete="off">
+<label for="confirm">Type UPDATE to confirm</label><input id="confirm" type="text" autocomplete="off" autocapitalize="characters">
+<button id="go">Update now</button>
+<p id="msg" class="mut"></p>
+<p class="mut">The password is only used for this update and is deleted afterwards.</p>
+</div>
+
+<h2>Last update log</h2>
+<pre id="log">-</pre>
+<script>
+var $=function(i){return document.getElementById(i)};
+function status(){
+  fetch('/update/api/status').then(function(r){return r.json()}).then(function(d){
+    $('ver').textContent=d.version;
+    $('busy').textContent=d.updating?'An update is in progress.':'';
+    $('log').textContent=(d.log&&d.log.length)?d.log.join('\n'):'No updates yet.';
+  }).catch(function(){$('ver').textContent='unknown'});
+}
+$('go').onclick=function(){
+  var m=$('msg');m.className='mut';m.textContent='Starting...';
+  fetch('/update/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ssid:$('ssid').value,psk:$('psk').value,confirm:$('confirm').value.trim().toUpperCase()})})
+  .then(function(r){return r.json().then(function(d){return [r.ok,d]})}).then(function(x){
+    if(x[0]){m.className='ok';m.textContent='Update started. The Doomsday Wi-Fi will go away shortly. Reconnect to it later and reopen this page to see the result.';$('psk').value=''}
+    else{m.className='bad';m.textContent=x[1].error||'Could not start the update.'}
+  }).catch(function(){m.className='bad';m.textContent='Could not reach the device.'});
+};
+status();
+</script>
+</body></html>

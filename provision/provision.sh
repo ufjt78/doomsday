@@ -155,7 +155,7 @@ do_content() {
   say "Field guide ($REGION) and map"
   bash "$REPO/tools/build_guide.sh" "$CONTENT_ROOT" "$REPO" "$REGION"
   bash "$REPO/tools/map_assets.sh" "$CONTENT_ROOT/www/map"
-  bash "$REPO/tools/make_map.sh" "$CONTENT_ROOT" "$REPO" "$REGION" || echo "WARNING: map not built; see docs/REGIONS.md"
+  MAP_FROM="${MAP_FROM:-}" bash "$REPO/tools/make_map.sh" "$CONTENT_ROOT" "$REPO" "$REGION" || echo "WARNING: map not built; see docs/REGIONS.md"
   chown -R doomsday:doomsday "$CONTENT_ROOT/kiwix"
   chmod -R a+rX "$CONTENT_ROOT/www"
 }

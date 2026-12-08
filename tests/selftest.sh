@@ -12,7 +12,7 @@ for s in nginx kiwix doomsday-web; do
 done
 
 echo "Pages"
-for p in / /search/ /docs/ /ref/ /solar/ /food/ /radio/ /local/ /garden/ /guide/ /map/ /audio/ /kiwix/; do
+for p in / /search/ /docs/ /ref/ /solar/ /food/ /radio/ /local/ /garden/ /guide/ /map/ /audio/ /update/ /kiwix/; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE$p")
   [ "$code" = 200 ] && ok "$p" || bad "$p -> $code"
 done

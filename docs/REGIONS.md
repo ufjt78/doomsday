@@ -48,8 +48,9 @@ The map is cut from the newest Protomaps world build using `region.json` → `ma
 
 ## Maps on a Pi Zero
 
-The map tool (go-pmtiles) has no build for the Zero's ARMv6 CPU, so a Zero cannot cut its own map. Make the file
-on any 64-bit Pi or Linux PC and copy it across:
+The map tool (go-pmtiles) has no build for the Zero's ARMv6 CPU, so a Zero cannot cut its own map. The easy way:
+if another Doomsday with the same state is on your network, build with `MAP_FROM=http://<its address>` and the
+installer copies the map from it. Otherwise make the file on any 64-bit Pi or Linux PC and copy it across:
 
 ```
 sudo bash tools/make_map.sh /tmp/mapout . TN        # writes /tmp/mapout/www/map/tennessee.pmtiles

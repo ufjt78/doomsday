@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -17,6 +18,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dsearch as ds  # noqa: E402
 
 MAX_UPLOAD = 2 * 1024 ** 3
+UPDATE_DIR = "/var/lib/doomsday/update"
+UPDATE_LAST = [0.0]
 MIN_FREE = 3 * 1024 ** 3
 KIWIX = "http://127.0.0.1:8080/kiwix"
 _names = [0.0, []]
@@ -130,6 +133,37 @@ def kiwix_search(q, practical):
     return {"total": total, "items": items}
 
 
+def update_status():
+    def read(p, default=""):
+        try:
+            return open(p).read()
+        except OSError:
+            return default
+    log = read(UPDATE_DIR + "/log").strip().splitlines()[-12:]
+    return {"version": read(ds.WWW + "/version.txt", "unknown").strip(),
+            "updating": os.path.exists(UPDATE_DIR + "/pending"), "log": log}
+
+
+def start_update(body):
+    """Hand the request to doomsday-update (root, via one sudoers rule). The password goes over stdin only."""
+    ssid = str(body.get("ssid", "")).strip()
+    psk = str(body.get("psk", ""))
+    if body.get("confirm") != "UPDATE":
+        return 400, {"error": "Type UPDATE to confirm."}
+    if not 1 <= len(ssid.encode()) <= 32 or any(ord(c) < 32 for c in ssid):
+        return 400, {"error": "Enter the Wi-Fi network name."}
+    if psk and not 8 <= len(psk) <= 63:
+        return 400, {"error": "Wi-Fi passwords are 8 to 63 characters (leave it empty for an open network)."}
+    if os.path.exists(UPDATE_DIR + "/pending") or time.time() - UPDATE_LAST[0] < 600:
+        return 409, {"error": "An update was already started. Wait for it to finish."}
+    UPDATE_LAST[0] = time.time()
+    p = subprocess.Popen(["/usr/bin/sudo", "-n", "/usr/local/sbin/doomsday-update", "--web"],
+                         stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    p.stdin.write((json.dumps({"ssid": ssid, "psk": psk}) + "\n").encode())
+    p.stdin.close()
+    return 200, {"ok": True}
+
+
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "doomsday"
@@ -156,6 +190,8 @@ class H(BaseHTTPRequestHandler):
             free = shutil.disk_usage(ds.DOCS).free
             self.send_json(200, {"files": list_docs(), "free_gb": round(free / 1e9, 1),
                                  "max_mb": MAX_UPLOAD // 2 ** 20})
+        elif u.path == "/update/api/status":
+            self.send_json(200, update_status())
         elif u.path == "/search/api":
             q = (qs.get("q", [""])[0] or "")[:200].strip()
             if not q:
@@ -214,6 +250,14 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
+        if u.path == "/update/api/start":
+            try:
+                n = min(int(self.headers.get("Content-Length", "0")), 4096)
+                body = json.loads(self.rfile.read(n).decode("utf-8"))
+            except Exception:
+                return self.send_json(400, {"error": "Bad request."})
+            code, obj = start_update(body)
+            return self.send_json(code, obj)
         if u.path != "/docs/api/delete":
             return self.send_json(404, {"error": "not found"})
         try:
