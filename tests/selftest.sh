@@ -24,18 +24,14 @@ k=$(curl -s "$BASE/search/api?q=water&scope=kiwix&k=practical" | grep -o '"url"'
 [ "$k" -gt 0 ] && ok "library search returns $k hits" || bad "library search returned nothing"
 
 echo "Upload round-trip"
-if [ -n "${DOOMSDAY_TEST_PIN-}" ] || grep -q 'DOOMSDAY_NO_PIN=1' /etc/doomsday/runtime.env 2>/dev/null; then
-  t=$(mktemp); echo "selftest $(date +%s)" > "$t"
-  r=$(curl -s -X PUT -H "X-PIN: ${DOOMSDAY_TEST_PIN-}" --data-binary @"$t" "$BASE/docs/api/upload?name=selftest.txt")
-  case "$r" in *'"ok": true'*) ok "upload";; *) bad "upload: $r";; esac
-  sleep 1
-  [ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/docs/files/selftest.txt")" = 200 ] && ok "served back" || bad "uploaded file not served"
-  r=$(curl -s -X POST -H 'Content-Type: application/json' -H "X-PIN: ${DOOMSDAY_TEST_PIN-}" -d '{"name":"selftest.txt"}' "$BASE/docs/api/delete")
-  case "$r" in *'"ok": true'*) ok "delete";; *) bad "delete: $r";; esac
-  rm -f "$t"
-else
-  echo "  skip  (uploads need a PIN: set DOOMSDAY_TEST_PIN=<pin> to test them)"
-fi
+t=$(mktemp); echo "selftest $(date +%s)" > "$t"
+r=$(curl -s -X PUT --data-binary @"$t" "$BASE/docs/api/upload?name=selftest.txt")
+case "$r" in *'"ok": true'*) ok "upload";; *) bad "upload: $r";; esac
+sleep 1
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/docs/files/selftest.txt")" = 200 ] && ok "served back" || bad "uploaded file not served"
+r=$(curl -s -X POST -H 'Content-Type: application/json' -d '{"name":"selftest.txt"}' "$BASE/docs/api/delete")
+case "$r" in *'"ok": true'*) ok "delete";; *) bad "delete: $r";; esac
+rm -f "$t"
 
 echo "Storage"
 if mountpoint -q /media/root-ro; then
