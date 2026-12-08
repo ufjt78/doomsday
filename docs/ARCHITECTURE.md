@@ -41,7 +41,7 @@ To change anything permanent: `sudo raspi-config nonint disable_overlayfs`, rebo
 ## Security model
 
 * The hotspot is open on purpose (no password to remember in an emergency). Treat everything on the device as public.
-* Uploads and deletes need a PIN unless `REQUIRE_PIN=0`. Five wrong PINs from one address lock that address out for two minutes.
+* There is no upload PIN: anyone on the Wi-Fi can upload to and delete from `/docs/`. The size and free-space limits below are the only guard.
 * Uploaded files are served with `X-Content-Type-Options: nosniff`; HTML, SVG and XML are served with a CSP `sandbox`
   so an uploaded page cannot run scripts against the site.
 * Limits: 2 GB per upload, and uploads refuse to leave less than 3 GB free.

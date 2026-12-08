@@ -16,42 +16,37 @@ cloning. Everything below is a test plan; nothing here has been run on a Zero ye
 Profile `profiles/pi-zero.env` captures this: small memory limits, one nginx worker, and `INDEX_ON_DEVICE=0`
 (ship a prebuilt search index).
 
-## Open question 1: a Kiwix that runs on ARMv6 (must resolve first)
+## Kiwix on ARMv6
 
 Debian's 32-bit (`armhf`) packages are built for ARMv7, and an ARMv7 binary stops with "Illegal instruction" on a
-Zero. Nothing was confirmed while writing this repo:
+Zero. The `pi-zero` profile therefore installs Kiwix's own ARMv6 release instead
+(`kiwix-tools_linux-armv6-3.8.2.tar.gz` from `download.kiwix.org`), pinned by version and checked against a sha256
+recorded in `profiles/pi-zero.env`. Nothing to do by hand.
 
-* It is **not** established that Debian's current release ships a 32-bit `kiwix-tools` at all.
-* The Kiwix project has published pre-built binaries for several CPUs. Whether a current ARMv6 build exists has not
-  been checked (the download site blocks automated access).
+Checked on a PC on 5 Dec 2026 (nothing was run): `kiwix-manage` and `kiwix-search` are marked ARMv6, but
+**`kiwix-serve` is marked ARMv7-A**, and one small routine in it uses the ARMv7 `dmb` instruction, which a Zero
+cannot run. So the installer proves `kiwix-serve` works before downloading any content: it starts it, fetches a page
+and stops it. If that fails, the build stops straight away with a clear message, and the fallbacks are to
+cross-compile `kiwix-tools` for ARMv6 or to run Kiwix on another machine. A long-running crash is still possible and
+is checked by the self-test at the end, and by using the device for a while.
 
-Options, in order of effort:
-
-1. Check the Kiwix release directory (`download.kiwix.org/release/kiwix-tools/`) by hand for an `armv6` build.
-2. Build `kiwix-tools` for ARMv6 in a container on a PC (it needs `libkiwix` and `libzim`; the Kiwix docs describe
-   cross-compiling).
-3. Run kiwix on a different machine (not standalone, so only a fallback).
-
-Whatever you get, place `kiwix-serve` and `kiwix-manage` in one folder and set `KIWIX_BIN_DIR` in `config/device.env`.
-`provision.sh install` runs `kiwix-serve --version` and stops with a clear message if the binary does not run on
-this CPU. Downloading and running a binary is a decision for the device owner; the scripts never fetch one
-themselves.
+To use your own build instead, set `KIWIX_BIN_DIR` in `config/device.env`.
 
 ## Build steps
 
-1. Imager: Raspberry Pi OS Lite (32-bit). Settings: hostname `doomsday-zero`, enable SSH with a key, enter home Wi-Fi.
-   Use a good 128 GB card (A1 or A2 rated).
-2. Boot, SSH in, clone this repo, `cp config/device.env.example config/device.env`, set `AP_SSID` (for example
-   `Doomsday-2` so it does not collide with another device), `REQUIRE_PIN`, `KIWIX_BIN_DIR`.
-   For a device you give away, leave `HOME_WIFI_SSID` empty.
-3. `sudo ./provision/provision.sh install --profile pi-zero`
-4. Shut down. Move the card to a Linux machine with a card reader and copy the content store across
-   (`BUILDING.md`, "the fast route"). Include a prebuilt `index.db` from the 3B+.
-5. Put the card back. `sudo ./provision/provision.sh finalize` then `tests/selftest.sh`.
-6. Test the hotspot: `sudo doomsday-net ap 10` starts it for 10 minutes and then returns to home Wi-Fi. Join it from
-   a phone, check the landing page opens by itself, search, play an audio chapter, load the map.
-7. `sudo ./provision/provision.sh lock`, reboot, run the self-test again (including an upload), and pull the power
-   a few times.
+1. Imager: Raspberry Pi OS Lite (32-bit). Settings: a hostname such as `doomsday-zero`, enable SSH, enter home Wi-Fi
+   (the Zero W is 2.4 GHz only). Use a good 128 GB card (A1 or A2 rated).
+2. Boot (the first boot takes 5-10 minutes), SSH in and run, for a device you will give away:
+
+   `curl -fsSL https://raw.githubusercontent.com/ufjt78/doomsday/main/install.sh | sudo AP_SSID=Doomsday-2 FORGET_SETUP_WIFI=1 bash`
+
+   Leave out `FORGET_SETUP_WIFI=1` for one you keep. Expect a day or more: about 100 GB over the Zero's Wi-Fi,
+   checksums on a slow CPU, then the search index.
+3. Watch with `journalctl -fu doomsday-build`. When it says `BUILD COMPLETE`, reboot.
+4. Test the hotspot from a phone: the landing page opens by itself, search, play an audio chapter, load the map.
+
+Faster alternative for the content: build the software only (`NO_LOCK=1`), then copy the content store from another
+card with a card reader (`BUILDING.md`, "the fast route") and re-run the installer, which skips files already present.
 
 ## What to measure (to decide if the Zero is usable)
 
