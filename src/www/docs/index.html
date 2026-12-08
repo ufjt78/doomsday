@@ -20,11 +20,10 @@ progress{width:100%}
 </style></head><body>
 <a href="/">&larr; Home</a>
 <h1>My documents</h1>
-<p class="mut">Files kept on this box and served to anyone on the Wi-Fi. Anyone connected can open them, so don't store IDs, account numbers or other sensitive papers here. Uploading and deleting may need a PIN, depending on how this device was set up.</p>
+<p class="mut">Files kept on this box and served to anyone on the Wi-Fi. Anyone connected can open them, so don't store IDs, account numbers or other sensitive papers here.</p>
 <div id="list"><p class="mut">Loading...</p></div>
 
 <div class="card"><h2>Add documents</h2>
-<label for="pin" id="pinlabel" style="display:none">Upload PIN</label><input id="pin" type="hidden" value="x" inputmode="numeric" autocomplete="off">
 <label for="folder">Folder (optional, one level)</label><input id="folder" type="text" list="folders" placeholder="for example: Family, Manuals"><datalist id="folders"></datalist>
 <input id="files" type="file" multiple>
 <button class="go" id="go">Upload</button>
@@ -36,7 +35,6 @@ progress{width:100%}
 
 <script>
 var $=function(i){return document.getElementById(i)};
-var pin=$('pin');if(false)pin.value='';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function human(n){return n>=1e9?(n/1e9).toFixed(1)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB'}
 function load(){
@@ -51,14 +49,13 @@ function load(){
         h+='<div class="row"><a href="/docs/files/'+f.path.split('/').map(encodeURIComponent).join('/')+'"><b>'+esc(name)+'</b><span>'+human(f.size)+' &middot; '+new Date(f.mtime*1000).toLocaleDateString()+'</span></a><button class="del" data-p="'+esc(f.path)+'">Delete</button></div>';
       })});
     $('list').innerHTML=h;
-    $('free').textContent=d.free_gb+' GB free on the card. Largest file: '+d.max_mb+' MB.'+'';if(d.pin_required){pin.type='password';pin.value=sessionStorage.getItem('dpin')||'';$('pinlabel').style.display='block'};
+    $('free').textContent=d.free_gb+' GB free on the card. Largest file: '+d.max_mb+' MB.'+'';
     var fl=$('folders');fl.innerHTML=keys.filter(Boolean).map(function(k){return '<option value="'+esc(k)+'">'}).join('');
   })}
 $('list').addEventListener('click',function(e){
   var p=e.target.getAttribute&&e.target.getAttribute('data-p');if(!p)return;
-  if(!pin.value){alert('Enter the upload PIN first (box below).');return}
   if(!confirm('Delete '+p+'?'))return;
-  var x=new XMLHttpRequest();x.open('POST','/docs/api/delete');x.setRequestHeader('X-PIN',pin.value);
+  var x=new XMLHttpRequest();x.open('POST','/docs/api/delete');
   x.onload=function(){if(x.status==200)load();else{var m='Failed';try{m=JSON.parse(x.responseText).error}catch(e){}alert(m)}};
   x.send(JSON.stringify({name:p}))
 });
@@ -66,7 +63,7 @@ function up(fs,i,folder){
   var st=$('status'),bar=$('bar');
   if(i>=fs.length){st.textContent='Done: '+fs.length+' file(s) uploaded.';bar.hidden=true;$('files').value='';load();return}
   var f=fs[i],name=(folder?folder+'/':'')+f.name,x=new XMLHttpRequest();
-  x.open('PUT','/docs/api/upload?name='+encodeURIComponent(name));x.setRequestHeader('X-PIN',pin.value);
+  x.open('PUT','/docs/api/upload?name='+encodeURIComponent(name));
   bar.hidden=false;bar.value=0;st.className='mut';st.textContent='Uploading '+f.name+' ('+(i+1)+' of '+fs.length+')';
   x.upload.onprogress=function(e){if(e.lengthComputable)bar.value=e.loaded/e.total*100};
   x.onload=function(){
@@ -78,9 +75,7 @@ function up(fs,i,folder){
 }
 $('go').addEventListener('click',function(){
   var fs=$('files').files;
-  if(!pin.value){$('status').className='bad';$('status').textContent='Enter the upload PIN.';return}
   if(!fs.length){$('status').className='bad';$('status').textContent='Choose one or more files first.';return}
-  sessionStorage.setItem('dpin',pin.value);
   up(Array.prototype.slice.call(fs),0,$('folder').value.replace(/[\\\/]/g,'').trim())
 });
 load();
