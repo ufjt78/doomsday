@@ -177,7 +177,13 @@ def reindex_all(log=print):
             n += 1
         log("audiobooks: %d" % n)
         # garden and local PDFs
-        for d, label in (("garden", "Gardening (UF/IFAS)"), ("local", "Local help (Seminole County)")):
+        try:
+            labels_r = json.load(open(_www("region.json"))).get("search_labels", {})
+        except (OSError, ValueError):
+            labels_r = {}
+        for d, label in (("garden", labels_r.get("garden", "Gardening")), ("local", labels_r.get("local", "Local help"))):
+            if not os.path.exists(_www(d + "/index.html")):
+                continue
             page = open(_www(d + "/index.html")).read()
             for href, t, _desc in re.findall(r'<a class="doc[^"]*" href="(pdf/[^"]+\.pdf)"><b>(.*?)</b><span>(.*?)</span>', page):
                 p = _www(d + "/" + href)
@@ -194,6 +200,7 @@ def reindex_all(log=print):
                     log("  ref: %s (%d pages)" % (m["title"][:50], k))
         # plain pages
         for p, label in (("index.html", "Phone numbers and quick cards"), ("radio/index.html", "Weather radio"),
+                         ("local/index.html", "Local help"),
                          ("solar/index.html", "Off-grid solar"), ("food/index.html", "Pantry recipes")):
             if os.path.exists(_www(p)):
                 url = "/" + p.replace("index.html", "")

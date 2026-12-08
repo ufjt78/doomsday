@@ -1,0 +1,14 @@
+[Unit]
+Description=Doomsday update (runs only when one has been requested with doomsday-update)
+ConditionPathExists=/var/lib/doomsday/update/pending
+After=NetworkManager.service doomsday-net.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/doomsday-update --stage2
+TimeoutStartSec=infinity
+StandardOutput=journal
+
+[Install]
+WantedBy=multi-user.target

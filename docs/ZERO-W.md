@@ -38,11 +38,15 @@ To use your own build instead, set `KIWIX_BIN_DIR` in `config/device.env`.
    (the Zero W is 2.4 GHz only). Use a good 128 GB card (A1 or A2 rated).
 2. Boot (the first boot takes 5-10 minutes), SSH in and run, for a device you will give away:
 
-   `curl -fsSL https://raw.githubusercontent.com/ufjt78/doomsday/main/install.sh | sudo AP_SSID=Doomsday-2 FORGET_SETUP_WIFI=1 bash`
+   `curl -fsSL https://raw.githubusercontent.com/ufjt78/doomsday/main/install.sh | sudo REGION=TN AP_SSID=Doomsday-2 FORGET_SETUP_WIFI=1 bash`
+
+   Pick the `REGION` for where it will live (it asks if you leave it out).
 
    Leave out `FORGET_SETUP_WIFI=1` for one you keep. Expect a day or more: about 100 GB over the Zero's Wi-Fi,
    checksums on a slow CPU, then the search index.
 3. Watch with `journalctl -fu doomsday-build`. When it says `BUILD COMPLETE`, reboot.
+   The Zero cannot cut its own map (no ARMv6 build of the map tool): copy the state's `.pmtiles` file in from a
+   64-bit Pi before the lock step (`REGIONS.md`, "Maps on a Pi Zero"), or use `NO_LOCK=1` and copy it after.
 4. Test the hotspot from a phone: the landing page opens by itself, search, play an audio chapter, load the map.
 
 Faster alternative for the content: build the software only (`NO_LOCK=1`), then copy the content store from another

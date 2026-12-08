@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Florida field guide - Doomsday</title>
+<title>{{GUIDE_TITLE}} - Doomsday</title>
 <style>
 :root{color-scheme:dark light;--bg:#101418;--fg:#e8edf2;--card:#1b222a;--acc:#ffb020;--mut:#9aa7b4;--red:#ff6b5e;--grn:#5fd38d;--blu:#6cb4ff;--pur:#c79bff}
 @media(prefers-color-scheme:light){:root{--bg:#f4f6f8;--fg:#14202b;--card:#fff;--mut:#58677a;--red:#c62828;--grn:#1b7f45;--blu:#1565c0;--pur:#6a1b9a}}
@@ -23,13 +23,13 @@ input{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid #
 .cal{margin:14px 0;font-size:.9em;color:var(--mut)}
 </style></head><body>
 <a href="/">&larr; Home</a>
-<h1>Florida field guide</h1>
+<h1>{{GUIDE_TITLE}}</h1>
 <div class="warn"><b>Never eat, drink, or use a plant or animal identified only from a photo.</b> Many safe and deadly species look alike. Use this as a memory aid, not proof. Wild food is for real emergencies, and only with certain identification.</div>
 <div class="warn"><b>Snakebite:</b> call 911. Keep the person calm and still, limb at heart level, remove rings and watches. No cutting, sucking, ice, tourniquet or alcohol. Do not try to catch or kill the snake.</div>
 <input id="q" type="search" placeholder="Search by name (try: snake, berry, tomato)" autocomplete="off">
 <div class="chips" id="chips"></div>
 <div id="list">Loading...</div>
-<p class="cal">Crop dates are typical Central Florida (around Orlando) planting windows, a rough guide. Local weather, frost and your soil matter. The Library has gardening Q&amp;A and the Self-Reliance videos for more.</p>
+<p class="cal">{{CROP_NOTE}} The Library has gardening Q&amp;A and the Self-Reliance videos for more.</p>
 <script>
 var CATS=[["all","All"],["animals","Snakes &amp; animals"],["toxic","Toxic plants"],["edible","Edible plants"],["invasive","Invasive"],["crops","Garden crops"]];
 var LABEL={danger:"DANGEROUS",toxic:"TOXIC",caution:"USE CAUTION",ok:"Generally safe when ripe",invasive:"INVASIVE",crop:"PLANTING GUIDE"};

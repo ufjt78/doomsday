@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download and verify the content listed in content/manifest.json.
 
-  fetch_content.py --root /srv --tier lite|full [--dry-run] [--only zim,pdf,audio,...]
+  fetch_content.py --root /srv --tier lite|full [--manifest core.json --manifest regions/XX/manifest.json] [--dry-run] [--only zim,pdf,audio,...]
 
 * Resumable: partial downloads are kept as <file>.part and continued (aria2c if installed, otherwise curl).
 * Idempotent: a file that already exists with the right size (and sha256, when the entry has one) is skipped.
@@ -53,14 +53,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="/srv")
     ap.add_argument("--tier", default="full", choices=sorted(TIERS))
-    ap.add_argument("--manifest", default=os.path.join(os.path.dirname(__file__), "..", "content", "manifest.json"))
+    ap.add_argument("--manifest", action="append", help="manifest file; repeat for the core list plus a region list")
     ap.add_argument("--only", default="", help="comma list of kinds (zim,pdf,audio,...)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
-    m = json.load(open(a.manifest))
+    manifests = a.manifest or [os.path.join(os.path.dirname(__file__), "..", "content", "manifest.json")]
+    items = []
+    for path in manifests:
+        items += json.load(open(path))["items"]
     only = {k for k in a.only.split(",") if k}
-    want = [e for e in m["items"] if e.get("tier", "full") in TIERS[a.tier] and (not only or e["kind"] in only)]
+    want = [e for e in items if e.get("tier", "full") in TIERS[a.tier] and (not only or e["kind"] in only)]
     total = sum(e.get("bytes", 0) for e in want)
     free = shutil.disk_usage(a.root).free
     print("%d items, %.1f GB for tier '%s'; %.1f GB free under %s" % (len(want), total / 1e9, a.tier, free / 1e9, a.root))

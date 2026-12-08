@@ -1,0 +1,106 @@
+#!/bin/bash
+# Update this Doomsday to the newest release (or a chosen one) without reflashing.
+#
+#   sudo doomsday-update                     use whatever Wi-Fi this Pi already knows
+#   sudo doomsday-update --wifi "Home WiFi"  join this network just for the update (asks for the password)
+#   sudo doomsday-update --version v2.1.0    a specific release instead of the newest
+#   sudo doomsday-update --check             only show the installed and newest versions
+#
+# When the card is locked (read-only), the update unlocks it, reboots, updates in the background,
+# locks it again and reboots. Uploaded documents are kept. Expect anything from 10 minutes (code only)
+# to hours (new content). Progress: journalctl -fu doomsday-update   or   /var/lib/doomsday/update/log
+set -uo pipefail
+REPO=/opt/doomsday
+STATE=/var/lib/doomsday/update
+LOWER=/media/root-ro
+WIFI_CON=doomsday-update-wifi
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+log() { echo "$(date '+%F %T') $*" | tee -a "$STATE/log"; }
+locked() { findmnt -n -o FSTYPE / | grep -q overlay; }
+latest_tag() { git -C "$REPO" ls-remote --tags --refs --sort=-v:refname origin 'v*' 2>/dev/null | head -1 | sed 's#.*refs/tags/##'; }
+
+[ "$(id -u)" = 0 ] || die "run with sudo"
+[ -d "$REPO/.git" ] || die "$REPO is not a git checkout. This device was built before updates existed; see docs/UPDATING.md"
+
+STAGE=1 WIFI="" WANT=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --wifi) WIFI="$2"; shift 2 ;;
+    --version) WANT="$2"; shift 2 ;;
+    --check) echo "installed: $(cat "$REPO/VERSION" 2>/dev/null)"; echo "newest:    $(latest_tag || echo unknown - no internet?)"; exit 0 ;;
+    --stage2) STAGE=2; shift ;;
+    *) die "unknown option $1 (see the top of this script)" ;;
+  esac
+done
+
+# ---------------------------------------------------------------- stage 1: owner runs this
+if [ "$STAGE" = 1 ]; then
+  mkdir -p "$STATE"; : > "$STATE/log"
+  if [ -n "$WIFI" ]; then
+    read -rsp "Password for $WIFI (blank for an open network): " pw </dev/tty; echo
+    nmcli con delete "$WIFI_CON" >/dev/null 2>&1 || true
+    if [ -n "$pw" ]; then
+      nmcli con add type wifi ifname wlan0 con-name "$WIFI_CON" ssid "$WIFI" autoconnect no wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$pw" >/dev/null
+    else
+      nmcli con add type wifi ifname wlan0 con-name "$WIFI_CON" ssid "$WIFI" autoconnect no >/dev/null
+    fi
+    unset pw
+  fi
+  if ! locked; then
+    printf 'WANT=%q\nWIFI_ADDED=%q\nRELOCK=0\n' "$WANT" "${WIFI:+1}" > "$STATE/pending"
+    systemctl start --no-block doomsday-update
+    echo "Card is writable: updating now in the background. Watch it with: journalctl -fu doomsday-update"
+    exit 0
+  fi
+  echo "Card is locked (read-only). Unlocking, then rebooting to update. Do not unplug it."
+  mount -o remount,rw "$LOWER" || die "could not make the card writable"
+  mkdir -p "$LOWER$STATE"
+  printf 'WANT=%q\nWIFI_ADDED=%q\nRELOCK=1\n' "$WANT" "${WIFI:+1}" > "$LOWER$STATE/pending"
+  if [ -n "$WIFI" ]; then
+    for f in /etc/NetworkManager/system-connections/"$WIFI_CON".nmconnection; do
+      [ -f "$f" ] && install -m 600 "$f" "$LOWER$f"
+    done
+  fi
+  sync
+  mount -o remount,ro "$LOWER" || true
+  raspi-config nonint disable_overlayfs || die "could not turn off the read-only mode"
+  echo "Rebooting. The update continues by itself; the Doomsday hotspot comes back when it is done."
+  sleep 2; reboot; exit 0
+fi
+
+# ---------------------------------------------------------------- stage 2: boot-time service
+mkdir -p "$STATE"
+[ -f "$STATE/pending" ] || exit 0
+# shellcheck disable=SC1091
+. "$STATE/pending"
+finish() {
+  [ "${WIFI_ADDED:-}" = 1 ] && nmcli con delete "$WIFI_CON" >/dev/null 2>&1
+  rm -f "$STATE/pending"
+  if [ "${RELOCK:-0}" = 1 ]; then
+    log "locking the card again and rebooting"
+    raspi-config nonint enable_overlayfs
+    sync; sleep 2; reboot
+  else
+    /usr/local/sbin/doomsday-net auto || true
+  fi
+}
+log "update starting (installed $(cat "$REPO/VERSION" 2>/dev/null))"
+nmcli con down doomsday-ap >/dev/null 2>&1 || true
+if [ "${WIFI_ADDED:-}" = 1 ]; then nmcli con up "$WIFI_CON" >/dev/null 2>&1 || true; else /usr/local/sbin/doomsday-net client >/dev/null 2>&1 || true; fi
+online=0
+for _ in $(seq 1 36); do curl -fsI --max-time 8 https://github.com >/dev/null 2>&1 && { online=1; break; }; sleep 5; done
+if [ "$online" != 1 ]; then log "no internet after 3 minutes; nothing changed"; finish; exit 1; fi
+target="${WANT:-$(latest_tag)}"
+[ -n "$target" ] || { log "could not find a release on GitHub"; finish; exit 1; }
+log "updating to $target"
+if ! git -C "$REPO" fetch --depth 1 origin "refs/tags/$target:refs/tags/$target" >>"$STATE/log" 2>&1 ||
+   ! git -C "$REPO" checkout -f "$target" >>"$STATE/log" 2>&1; then
+  log "could not get $target; nothing changed"; finish; exit 1
+fi
+if bash "$REPO/provision/provision.sh" all >>"$STATE/log" 2>&1; then
+  log "update to $target finished"
+else
+  log "update to $target had errors; see this log. The device still works on what was installed."
+fi
+finish

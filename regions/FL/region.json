@@ -1,0 +1,98 @@
+{
+ "code": "FL",
+ "name": "Florida",
+ "timezone": "America/New_York",
+ "status": "Phone numbers checked by the builder (Longwood, Dec 2026). Radio data from NWS, Dec 2026.",
+ "home": {
+  "map": ["Florida map", "offline, GPS works"],
+  "garden": ["Gardening", "UF/IFAS guides, Central FL calendar"],
+  "local": ["Local help", "Seminole County guides"]
+ },
+ "phones": [
+  ["City of Longwood information line", "407-260-3478"],
+  ["Duke Energy outages", "1-800-228-8485"],
+  ["FPL outages", "1-800-468-8243"],
+  ["Florida road conditions", "511"]
+ ],
+ "cards": [
+  {"title": "Hurricane: before and after", "items": [
+   "Evacuate if told to. Know your zone.",
+   "After: stay out of floodwater. It can carry sewage and live power lines.",
+   "Treat every downed line as live.",
+   "Take photos of damage before cleanup."]},
+  {"title": "Heat", "items": [
+   "Hot, dizzy, confused, or not sweating: heat stroke. Call 911, cool the person with water and shade.",
+   "Never leave people or pets in a car."]}
+ ],
+ "map": {
+  "file": "florida.pmtiles",
+  "label": "Florida",
+  "bbox": [-87.7, 24.3, -79.8, 31.1],
+  "maxzoom": 14,
+  "center": [-81.34, 28.70],
+  "zoom": 10,
+  "minzoom": 5.5,
+  "bounds": [[-88.5, 23.8], [-79.0, 31.6]]
+ },
+ "radio": {
+  "featured_title": "For Longwood / Seminole County",
+  "featured": ["Seminole"],
+  "prefer": ["KIH63"],
+  "neighbors_note": "Neighboring counties: 012095 Orange, 012097 Osceola, 012069 Lake, 012127 Volusia.",
+  "source": "Transmitters and county codes from the National Weather Service county coverage listing (weather.gov/nwr), copied December 2026."
+ },
+ "local": {
+  "title": "Local help: Seminole County",
+  "intro": "Saved from official county sources. Phone numbers, shelter sites and rules change, so treat anything dated as a starting point and confirm when you can.",
+  "docs": [
+   ["pdf/prepare-seminole-disaster-guide-2023.pdf", "Prepare Seminole Disaster Guide (2023)", "County disaster guide: planning, supplies, shelters, who to call."],
+   ["pdf/special-needs-disaster-guide.pdf", "Disaster Preparedness Guide for People with Special Needs", "Undated county booklet. Shelter types, registration, what to bring."]
+  ],
+  "phones": [
+   ["City of Longwood information line", "407-260-3478"],
+   ["County Emergency Management", "407-665-5102"],
+   ["County hurricane updates line", "407-665-0311"],
+   ["Health Dept. preparedness office", "407-665-3387"]
+  ],
+  "after_phones": "To find the nearest open shelter, call Emergency Management or check prepareseminole.org (needs internet or a phone with signal). The county operates general-population and medically enhanced (special needs) shelters, and some are pet friendly. Special needs shelters require pre-registration.",
+  "sections": [
+   {"title": "Do before the storm", "items": [
+    "<b>Know your zone.</b> The state's Know Your Zone lookup (floridadisaster.org/KnowYourZone) is online only. Look yours up now, while you have internet, and write it on paper.",
+    "<b>Shelters are a last resort.</b> Staying with friends or family outside the risk area is usually better. Bring bedding, medicine, ID and supplies for about 72 hours. Cots are not provided.",
+    "<b>Special needs registry.</b> If someone relies on powered medical equipment or refrigerated medicine, register ahead with the county (407-665-5102).",
+    "<b>Sandbags.</b> The county has opened unstaffed self-serve sandbag sites before the storms (past sites included Geneva Wilderness Area, Oviedo Public Works, Red Bug Lake Park, Sanford Public Works and the County Sports Complex). Locations change, so check at the time."
+   ]}
+  ],
+  "footer": ["The \"What to Expect at a Shelter\" brochure was not available for download when this was built.",
+             "Documents belong to Seminole County Office of Emergency Management and are kept unchanged for personal, educational use."]
+ },
+ "garden": {
+  "title": "Florida gardening",
+  "intro": "University of Florida (UF/IFAS Extension) guides, saved as PDFs. Open one, or save it to your phone to read offline.",
+  "sections": [
+   {"title": "Start here", "docs": [
+    ["pdf/VH021.pdf", "Florida Vegetable Gardening Guide", "SP 103. Planting dates and spacing, soil, fertilizer, pests, recommended varieties.", true],
+    ["pdf/EP450.pdf", "Central Florida Gardening Calendar", "ENH1189. What to plant and do each month in the Orlando area.", true]]},
+   {"title": "Vegetables and soil", "docs": [
+    ["pdf/HS1215.pdf", "Organic Vegetable Gardening in Florida", "HS1215. Compost, natural fertilizers, pest control."],
+    ["pdf/EP472.pdf", "Gardening in Raised Beds", "ENH1211. Good for sandy soil and nematodes."],
+    ["pdf/EP624.pdf", "Soil Health and Fertility of Edible Landscapes", "ENH1360."],
+    ["pdf/VH037.pdf", "Soil Organic Matter, Green Manures, Cover Crops", "ENY-059. Nematode management."],
+    ["pdf/EP617.pdf", "Efficient Irrigation for Edible Landscapes", "ENH1353."],
+    ["pdf/EP629.pdf", "Pest Management in Your Edible Landscape", "ENH1365."]]},
+   {"title": "Fruit and landscape", "docs": [
+    ["pdf/HS132.pdf", "Citrus Culture in the Home Landscape", "HS867. Citrus greening and canker limit success; read the cautions."],
+    ["pdf/MG373.pdf", "Tropical and Subtropical Fruit Crops", "HS812. Alternatives to citrus."],
+    ["pdf/EP146.pdf", "Edible Landscaping", "ENH971."]]},
+   {"title": "Other regions", "docs": [
+    ["pdf/EP451.pdf", "North Florida Gardening Calendar", "ENH1190."],
+    ["pdf/EP452.pdf", "South Florida Gardening Calendar", "ENH1191."]]}
+  ],
+  "footer": "Unmodified copies of UF/IFAS Extension publications, shared for personal, non-commercial, educational use. Copyright University of Florida / Institute of Food and Agricultural Sciences. Each PDF carries its own title, authors and publication date. Pesticide labels and rules change: follow the current label."
+ },
+ "guide": {
+  "title": "Florida field guide",
+  "crop_note": "Crop dates are typical Central Florida (around Orlando) planting windows, a rough guide. Local weather, frost and your soil matter."
+ },
+ "search_labels": {"garden": "Gardening (UF/IFAS)", "local": "Local help (Seminole County)"}
+}

@@ -1,0 +1,130 @@
+{
+ "code": "TN",
+ "name": "Tennessee",
+ "timezone": "America/Chicago",
+ "timezone_note": "Most of Tennessee is on Central time; East Tennessee is on Eastern time. Set TIMEZONE=America/New_York for an East Tennessee device.",
+ "status": "UNVERIFIED: built from public sources in December 2026 and not yet checked by someone in Tennessee.",
+ "home": {
+  "map": ["Tennessee map", "offline, GPS works"],
+  "garden": ["Gardening", "UT Extension guides and calendar"],
+  "local": ["Local help", "Tennessee numbers and guides"]
+ },
+ "phones": [
+  ["Tennessee Emergency Management (24-hour line)", "615-741-0001"],
+  ["Tennessee road conditions", "511"],
+  ["Nashville Electric Service outages", "615-234-0000"],
+  ["Memphis (MLGW) outages", "901-544-6500"],
+  ["Knoxville (KUB) outages", "865-524-2911"],
+  ["Chattanooga (EPB) outages", "423-648-1372"]
+ ],
+ "cards": [
+  {"title": "Tornado", "items": [
+   "Keep a weather radio on with alerts. Tennessee tornadoes often come at night and in winter, not just spring.",
+   "Warning: go to the lowest floor, in an interior room or hallway with no windows. A basement is best. Get under something sturdy and cover your head and neck.",
+   "Mobile homes and cars are not safe. Leave for a sturdy building before the storm arrives.",
+   "After: watch for downed lines, broken glass, nails and gas leaks."]},
+  {"title": "Flood", "items": [
+   "Turn around, don't drown. Six inches of moving water can knock you down, and a foot or two can float a car.",
+   "Never drive into water across a road. You cannot see if the road under it is gone.",
+   "Move to higher ground if water is rising. Stay out of floodwater after: it can carry sewage, debris and live power lines."]},
+  {"title": "Winter storm and ice", "items": [
+   "Ice can bring down trees and power lines across a whole city. Plan for several days without power.",
+   "Never run a generator, grill, camp stove or charcoal indoors or in a garage. Carbon monoxide kills without warning.",
+   "Keep space heaters 3 feet from anything that can burn, and turn them off when you sleep or leave.",
+   "Let faucets drip and open cabinet doors under sinks so pipes do not freeze."]},
+  {"title": "Earthquake", "items": [
+   "West Tennessee (New Madrid zone) and East Tennessee both have earthquake zones.",
+   "Drop, cover and hold on. Get under a sturdy table and stay put until the shaking stops. Do not run outside.",
+   "After: expect aftershocks. If you smell gas, leave, do not flip switches, and call from outside.",
+   "Ordinary homeowners insurance does not cover earthquake damage."]},
+  {"title": "Wildfire", "items": [
+   "In dry, windy weather, especially in the East Tennessee mountains, leave early when officials say to. Fires can move faster than you can drive on mountain roads.",
+   "Keep a bag ready and know two ways out of your area."]},
+  {"title": "Heat", "items": [
+   "Hot, dizzy, confused, or not sweating: heat stroke. Call 911, cool the person with water and shade.",
+   "Never leave people or pets in a car."]}
+ ],
+ "map": {
+  "file": "tennessee.pmtiles",
+  "label": "Tennessee",
+  "bbox": [-90.4, 34.9, -81.6, 36.75],
+  "maxzoom": 14,
+  "center": [-86.4, 35.86],
+  "zoom": 7,
+  "minzoom": 5.5,
+  "bounds": [[-91.5, 34.3], [-80.8, 37.3]]
+ },
+ "radio": {
+  "featured_title": "",
+  "featured": [],
+  "neighbors_note": "Counties near a state line may also hear a transmitter in a neighboring state.",
+  "source": "Transmitters and county codes from the National Weather Service county coverage listing (weather.gov/nwr), copied December 2026."
+ },
+ "local": {
+  "title": "Local help: Tennessee",
+  "intro": "A statewide pack. Nothing here is specific to one county yet, so look up your own county's details while you still have internet and write them down.",
+  "docs": [
+   ["pdf/tn-earthquake-preparedness.pdf", "Earthquake Preparedness Guidance", "Tennessee Department of Education, 2 pages. What to do before, during and after."],
+   ["pdf/usgs-gip119-central-us-earthquake-handbook.pdf", "Putting Down Roots in Earthquake Country: Central U.S.", "USGS handbook for the New Madrid region: risks, preparing, surviving and recovering. 56 pages."],
+   ["pdf/kub-power-outage-quick-guide.pdf", "Power Outage Quick Reference", "Knoxville Utilities Board. Reporting, safety and food tips that apply anywhere."]
+  ],
+  "phones": [
+   ["Tennessee Emergency Management (24-hour State Watch)", "615-741-0001"],
+   ["Tennessee road conditions (511, or 877-244-0065)", "511"],
+   ["Poison Control (Tennessee Poison Center)", "1-800-222-1222"],
+   ["Nashville Electric Service outages", "615-234-0000"],
+   ["Middle Tennessee Electric outages", "877-777-9111"],
+   ["Cumberland Electric (CEMC)", "800-987-2362"],
+   ["Memphis Light, Gas & Water outages", "901-544-6500"],
+   ["MLGW emergencies (gas leak, line down)", "901-528-4465"],
+   ["Knoxville Utilities Board outages", "865-524-2911"],
+   ["Chattanooga EPB outages", "423-648-1372"]
+  ],
+  "after_phones": "Most of Tennessee gets power from a local utility or co-op that buys from TVA. If yours is not listed, write its outage number here on paper. Texts often get through when calls do not.",
+  "sections": [
+   {"title": "Do now, while you have internet", "items": [
+    "<b>Find your county emergency management agency.</b> TEMA lists every county office (tn.gov/tema, \"Contact your local EMA\"). Write the number down.",
+    "<b>Sign up for alerts.</b> Your county's alert system and your power company's outage texts both need setting up in advance.",
+    "<b>Pick your tornado spot</b> at home, work and school: lowest floor, interior, no windows.",
+    "<b>Earthquake insurance</b> is a separate policy. Ordinary homeowners insurance does not cover earthquake damage."
+   ]},
+   {"title": "Long outages", "items": [
+    "Ice storms and tornado outbreaks can leave neighborhoods without power for a week or more.",
+    "Keep a cooler, ice packs, batteries, a battery or hand-crank weather radio, and a few days of water and food that need no cooking.",
+    "Report your outage even if neighbors already have. Utilities track it by address."
+   ]}
+  ],
+  "footer": ["UNVERIFIED: this statewide pack was built from public sources in December 2026 and has not yet been checked by someone in Tennessee. Confirm numbers when you can.",
+             "Documents are unchanged copies from their publishers (Tennessee Department of Education, U.S. Geological Survey, Knoxville Utilities Board) for personal, educational use."]
+ },
+ "garden": {
+  "title": "Tennessee gardening",
+  "intro": "University of Tennessee (UT Extension) and Tennessee State University guides, saved as PDFs. Open one, or save it to your phone to read offline.",
+  "sections": [
+   {"title": "Start here", "docs": [
+    ["pdf/W436.pdf", "Tennessee Home Fruit and Vegetable Garden Calendar (2026)", "W 436. What to do each month, with links to the rest of the series.", true],
+    ["pdf/W346-B.pdf", "Garden Planning, Plant Preparation and Planting", "W 346-B. Cool- and warm-season crops and when to plant them.", true]]},
+   {"title": "The Tennessee Vegetable Garden series", "docs": [
+    ["pdf/W346-A.pdf", "Site Selection and Soil Testing", "W 346-A."],
+    ["pdf/W346-C.pdf", "Managing Plant Nutrition", "W 346-C."],
+    ["pdf/W346-D.pdf", "Plant Management Practices", "W 346-D."],
+    ["pdf/W346-E.pdf", "Building and Using Raised Beds", "W 346-E."],
+    ["pdf/W346-F.pdf", "Season Extension Methods", "W 346-F. Row covers, cold frames and tunnels."],
+    ["pdf/W346-G.pdf", "Stewardship in Soil Management", "W 346-G."],
+    ["pdf/W346-H.pdf", "Growing Tomatoes", "W 346-H."],
+    ["pdf/W346-I.pdf", "Harvest and Storage", "W 346-I."]]},
+   {"title": "Quick guides", "docs": [
+    ["pdf/SP291-O.pdf", "Guide to Spring-Planted, Cool-Season Vegetables", "SP 291-O. Varieties, spacing and planting dates."],
+    ["pdf/SP291-D.pdf", "Care of the Vegetable Garden", "SP 291-D. Weeds, mulch, water."]]},
+   {"title": "Hazards in the yard", "docs": [
+    ["pdf/W325.pdf", "Poison Hemlock", "W 325. One of the most toxic plants in North America; how to recognize it."],
+    ["pdf/ANR-7.pdf", "Poison Ivy, Oak and Sumac", "Tennessee State University fact sheet ANR-7."]]}
+  ],
+  "footer": "Unmodified copies of University of Tennessee Extension and Tennessee State University Extension publications, shared for personal, non-commercial, educational use. Each PDF carries its own title, authors and date. Pesticide labels and rules change: follow the current label."
+ },
+ "guide": {
+  "title": "Tennessee field guide",
+  "crop_note": "Crop dates are rough windows for Middle Tennessee, where the last spring frost is usually around mid-April. East Tennessee and higher ground run about 1-2 weeks later; the far southwest a little earlier. The UT garden calendar under Gardening has month-by-month detail."
+ },
+ "search_labels": {"garden": "Gardening (UT Extension)", "local": "Local help (Tennessee)"}
+}

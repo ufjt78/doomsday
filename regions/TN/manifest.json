@@ -1,0 +1,175 @@
+{
+ "region": "TN",
+ "items": [
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/W346-A.pdf",
+   "bytes": 2644863,
+   "sha256": "c29b3476b71b7dfb18a59bdb0af957fcecd746914aecfc1a96c4a9796553ec08",
+   "url": "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/W346-A.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/W346-B.pdf",
+   "bytes": 3741511,
+   "sha256": "c1970f68634f89970418ebb6036ffa208aa3653e79e1b78dafb933dda44b4520",
+   "url": "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/W346-B.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/W346-C.pdf",
+   "bytes": 4883569,
+   "sha256": "17f9d1be46702fda0e0a0e8e1f93f8fdb74207b285f28020cd4fd7cc9b6dbdd1",
+   "url": "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/W346-C.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/W346-D.pdf",
+   "bytes": 5735774,
+   "sha256": "ac618916cd4a244c71131ef4e5297bca6f66eb8c0d03709474237a3b65dd03c9",
+   "url": "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/W346-D.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/W346-E.pdf",
+   "bytes": 5172311,
+   "sha256": "ee3c1d6dc671c3c537f19b767bf584ce9a3b403c21ef06be01c1a99e7cecd0e7",
+   "url": "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/W346-E.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/W346-F.pdf",
+   "bytes": 2187722,
+   "sha256": "44646cd022261ab9a15790d56bc8d7bfc222a621294d0846282071a1bbd17cb3",
+   "url": "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/W346-F.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/W346-G.pdf",
+   "bytes": 8046406,
+   "sha256": "389f169455f2914dcea5b28d069a2ce8895a30fde8f81101619595bd2f9792ad",
+   "url": "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/W346-G.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/W346-H.pdf",
+   "bytes": 3073945,
+   "sha256": "a80265463d0a7b205e642f7fa96da236dc8760c1d3119fa6a7ea6308d2028fc5",
+   "url": "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/W346-H.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/W346-I.pdf",
+   "bytes": 2184351,
+   "sha256": "bebf3628f0fd0c3067b8f07725826e2ae6c985740ce95313b53ba0a9a8126210",
+   "url": "https://uthort.tennessee.edu/wp-content/uploads/sites/228/2023/11/W346-I.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/W436.pdf",
+   "bytes": 5721179,
+   "sha256": "876baee88f2229d5f26da706689dfa4f8c64935eb5885669bea54c1431c0ac99",
+   "url": "https://rutherford.tennessee.edu/wp-content/uploads/sites/200/2026/01/W436.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/SP291-O.pdf",
+   "bytes": 64459,
+   "sha256": "6ef6a8199494ffef25747f36023c7fd4e330ed8dd5058ccd3a27ba94d9a42c2c",
+   "url": "https://knox.tennessee.edu/wp-content/uploads/sites/202/2020/11/Cool-Season-Vegetable-Gardening.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/SP291-D.pdf",
+   "bytes": 132645,
+   "sha256": "29ea578c2c818f17c3d401fc7622d2a8003bdc72cf17610e784ce5da4a964972",
+   "url": "https://grainger.tennessee.edu/wp-content/uploads/sites/153/2020/07/HLP-Vegetable-Gardening-Basics-SP291-D.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/W325.pdf",
+   "bytes": 1549323,
+   "sha256": "0a4bcd4acac29109d80fc0ebf450b69c813d33a7b48ea43e82c8243dce0408c9",
+   "url": "https://utbeef.tennessee.edu/wp-content/uploads/sites/127/2020/11/W325.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "University of Tennessee Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/garden/pdf/ANR-7.pdf",
+   "bytes": 306824,
+   "sha256": "1491c557850e122eb30fd1bc4491d3dc51a656264f3ba48ee77b6dbf7674b42f",
+   "url": "http://www.tnstate.edu/extension/documents/Poison%20ivy%20Fact%20sheet%20ANR-7.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "Tennessee State University Extension"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/local/pdf/tn-earthquake-preparedness.pdf",
+   "bytes": 127516,
+   "sha256": "05fee5aecc3beec35c4ea4ac63b6205c7c99bb5a93930ce0041ffe470ce10785",
+   "url": "https://www.tn.gov/content/dam/tn/education/health-&-safety/Earthquake_Preparedness_Guidance_Document.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "Tennessee Department of Education"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/local/pdf/usgs-gip119-central-us-earthquake-handbook.pdf",
+   "bytes": 26069545,
+   "sha256": "183c4c49c0baa91c34bf3e4b3aad4a893dacbf9e81ab4160997d254afe37ff18",
+   "url": "https://pubs.usgs.gov/gip/119/pdf/GIP119_ScreenVersion.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "U.S. Geological Survey (public domain)"
+  },
+  {
+   "kind": "pdf",
+   "dest": "www/local/pdf/kub-power-outage-quick-guide.pdf",
+   "bytes": 187597,
+   "sha256": "f31465b6d6e92104403dcb4c216ad266189723982c22d36348d43d12ef408728",
+   "url": "https://www.kub.org/uploads/Power+Outages+Quick+Ref+Guide15.pdf",
+   "tier": "lite",
+   "mutable": true,
+   "credit": "Knoxville Utilities Board"
+  }
+ ]
+}

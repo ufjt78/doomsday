@@ -40,9 +40,12 @@ if [ -z "$PROFILE_NAME" ] && [ -f /etc/doomsday/profile ]; then PROFILE_NAME="$(
 . "$REPO/profiles/$PROFILE_NAME.env"
 : "${CONTENT_ROOT:=/srv}" "${TIER:=full}" "${AP_CHANNEL:=6}" "${AP_SSID:=Doomsday}"
 : "${HOSTNAME:=doomsday}" "${WIFI_COUNTRY:=US}" "${TIMEZONE:=UTC}"
+[ -n "${REGION:-}" ] || die "set REGION in $CONFIG_FILE (one of: $(ls "$REPO/regions" | tr '\n' ' '))"
+[ -f "$REPO/regions/$REGION/region.json" ] || die "unknown REGION=$REGION (have: $(ls "$REPO/regions" | tr '\n' ' '))"
 
 mkdir -p /etc/doomsday
 echo "$PROFILE_NAME" > /etc/doomsday/profile
+echo "$REGION" > /etc/doomsday/region
 
 # ---- install ----------------------------------------------------------------
 do_install() {
@@ -110,8 +113,9 @@ do_install() {
   install -d /etc/systemd/system/doomsday-web.service.d
   printf '[Service]\nMemoryMax=%s\n' "$WEB_MEMORY_MAX" > /etc/systemd/system/doomsday-web.service.d/profile.conf
 
-  say "Pages"
+  say "Pages ($REGION)"
   rsync -a --exclude 'docs/files' "$REPO"/src/www/ "$CONTENT_ROOT/www/"
+  python3 -I "$REPO/tools/render_region.py" --repo "$REPO" --region "$REGION" --www "$CONTENT_ROOT/www"
   chown -R root:root "$CONTENT_ROOT/www"; chmod -R a+rX "$CONTENT_ROOT/www"
 
   say "Identity and radio"
@@ -134,7 +138,7 @@ do_install() {
   say "Services"
   systemctl daemon-reload
   nginx -t
-  systemctl enable nginx doomsday-net doomsday-web kiwix avahi-daemon ssh
+  systemctl enable nginx doomsday-net doomsday-web kiwix avahi-daemon ssh doomsday-update
   systemctl restart nginx doomsday-web
   echo "install done. Next: provision.sh content"
 }
@@ -142,14 +146,16 @@ do_install() {
 # ---- content ----------------------------------------------------------------
 do_content() {
   say "Downloading $TIER content into $CONTENT_ROOT (resumable; safe to stop and re-run)"
-  python3 "$REPO/tools/fetch_content.py" --root "$CONTENT_ROOT" --tier "$TIER" --manifest "$REPO/content/manifest.json"
+  python3 "$REPO/tools/fetch_content.py" --root "$CONTENT_ROOT" --tier "$TIER" \
+    --manifest "$REPO/content/manifest.json" --manifest "$REPO/regions/$REGION/manifest.json"
   say "Page data (manual list, audiobook list)"
   install -d "$CONTENT_ROOT/www/ref" "$CONTENT_ROOT/www/audio"
   [ ! -f "$REPO/content/ref-manifest.json" ] || install -m 644 "$REPO/content/ref-manifest.json" "$CONTENT_ROOT/www/ref/manifest.json"
   [ ! -f "$REPO/content/audio-books.json" ]  || install -m 644 "$REPO/content/audio-books.json"  "$CONTENT_ROOT/www/audio/books.json"
-  say "Guide photos and map assets"
-  [ ! -f "$REPO/tools/build_guide.sh" ] || bash "$REPO/tools/build_guide.sh" "$CONTENT_ROOT"
-  [ ! -f "$REPO/tools/map_assets.sh" ]  || bash "$REPO/tools/map_assets.sh" "$CONTENT_ROOT/www/map"
+  say "Field guide ($REGION) and map"
+  bash "$REPO/tools/build_guide.sh" "$CONTENT_ROOT" "$REPO" "$REGION"
+  bash "$REPO/tools/map_assets.sh" "$CONTENT_ROOT/www/map"
+  bash "$REPO/tools/make_map.sh" "$CONTENT_ROOT" "$REPO" "$REGION" || echo "WARNING: map not built; see docs/REGIONS.md"
   chown -R doomsday:doomsday "$CONTENT_ROOT/kiwix"
   chmod -R a+rX "$CONTENT_ROOT/www"
 }

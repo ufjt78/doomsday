@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Build /srv/www/guide: data.json + CC-licensed Wikimedia Commons thumbnails with credits."""
-import json, os, re, sys, time, urllib.parse, urllib.request
-sys.path.insert(0, "/home/ufjt78/build")
-from guide_data import E
+"""Build the field guide: data.json + CC-licensed Wikimedia Commons thumbnails with credits."""
+import json, os, re, sys, time, urllib.parse, urllib.request, runpy
 
-OUT = "/srv/www/guide"
+# usage: build_guide.py <regions/XX/guide.py> <www/guide dir>
+E = runpy.run_path(sys.argv[1])["E"]
+OUT = sys.argv[2] if len(sys.argv) > 2 else "/srv/www/guide"
 IMG = OUT + "/img"
 os.makedirs(IMG, exist_ok=True)
-UA = {"User-Agent": "DoomsdayPi/1.0 (personal offline field guide; contact: ufjt78 home project)"}
+UA = {"User-Agent": "DoomsdayPi/2.0 (offline field guide; https://github.com/ufjt78/doomsday)"}
 
 def get(url, binary=False):
     last = None
@@ -39,8 +39,10 @@ except Exception:
     pass
 for title, name, sci, cat, flag, note in E:
     rec = {"id": slug(name), "name": name, "sci": sci, "cat": cat, "flag": flag, "note": note}
-    if rec["id"] in prev:
-        out.append(prev[rec["id"]]); continue
+    if rec["id"] in prev and os.path.exists(os.path.join(OUT, prev[rec["id"]]["img"])):
+        # Reuse the photo already downloaded, but always take the text from the current data.
+        rec["img"], rec["credit"] = prev[rec["id"]]["img"], prev[rec["id"]].get("credit", "")
+        out.append(rec); continue
     try:
         s = json.loads(get("https://en.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(title.replace(" ", "_"))))
         th = (s.get("thumbnail") or {}).get("source", "")

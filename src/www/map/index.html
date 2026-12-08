@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Florida map - Doomsday</title>
+<title>{{MAP_LABEL}} map - Doomsday</title>
 <link rel="stylesheet" href="lib/maplibre-gl.css">
 <style>
 html,body,#map{margin:0;height:100%;width:100%;font-family:system-ui,sans-serif}
@@ -11,7 +11,7 @@ html,body,#map{margin:0;height:100%;width:100%;font-family:system-ui,sans-serif}
 </style></head><body>
 <div id="bar"><a href="/">Home</a><button id="loc">My location</button></div>
 <div id="map"></div>
-<div id="info">Offline Florida map. Roads, towns and water. Map data &copy; OpenStreetMap contributors, Protomaps. GPS works without internet.</div>
+<div id="info">Offline {{MAP_LABEL}} map. Roads, towns and water. Map data &copy; OpenStreetMap contributors, Protomaps. GPS works without internet.</div>
 <script src="lib/maplibre-gl.js"></script>
 <script src="lib/pmtiles.js"></script>
 <script src="lib/basemaps.js"></script>
@@ -25,15 +25,15 @@ var style = {
   sprite: base + "sprites/light",
   sources: { protomaps: {
     type: "vector",
-    url: "pmtiles://" + base + "florida.pmtiles",
+    url: "pmtiles://" + base + "{{MAP_FILE}}",
     attribution: "OpenStreetMap, Protomaps"
   }},
   layers: basemaps.layers("protomaps", basemaps.namedFlavor("light"), { lang: "en" })
 };
 var map = new maplibregl.Map({
   container: "map", style: style,
-  center: [-81.34, 28.70], zoom: 10, maxZoom: 15, minZoom: 5.5,
-  maxBounds: [[-88.5, 23.8], [-79.0, 31.6]]
+  center: {{MAP_CENTER}}, zoom: {{MAP_ZOOM}}, maxZoom: 15, minZoom: {{MAP_MINZOOM}},
+  maxBounds: {{MAP_BOUNDS}}
 });
 map.addControl(new maplibregl.NavigationControl(), "top-right");
 map.addControl(new maplibregl.ScaleControl({ unit: "imperial" }), "bottom-right");
@@ -42,5 +42,8 @@ var geo = new maplibregl.GeolocateControl({
 });
 map.addControl(geo, "top-right");
 document.getElementById("loc").onclick = function () { geo.trigger(); };
+fetch(base + "{{MAP_FILE}}", { method: "HEAD" }).then(function (r) {
+  if (!r.ok) document.getElementById("info").textContent = "The map file is not installed on this device yet. See docs/REGIONS.md in the Doomsday project.";
+});
 </script>
 </body></html>

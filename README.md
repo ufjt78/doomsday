@@ -5,8 +5,15 @@ local library: Wikipedia and medical references, a field guide, repair and elect
 maps, audiobooks, recipes, an off-grid solar guide, and your own uploaded documents, with one search box over all of it.
 It needs nothing else on the network once built.
 
-Built for Central Florida first (county guides, weather radio, a Florida map). Region material is kept in separate
-pages so other places can swap in their own.
+Each device carries one **state pack**: local phone numbers, emergency guides, every county's weather-radio
+details, gardening guides, a field guide of local hazards and plants, and a state map. Packs so far:
+
+| Pack | Status |
+|---|---|
+| `FL` Florida | Built for Longwood / Seminole County; phone numbers checked |
+| `TN` Tennessee | Statewide; **unverified**, not yet checked by someone who lives there |
+
+Adding a state is a folder of data, not new code: see `docs/REGIONS.md`.
 
 ## Build a device
 
@@ -23,10 +30,10 @@ search index, runs a self-test and turns on the read-only root. It runs in the b
 watch it with `journalctl -fu doomsday-build` and reboot when it says `BUILD COMPLETE`. If it is interrupted, run the
 same command again and it carries on.
 
-Options go in front of `bash`, for example a second device you will give away:
+It asks which state pack to install. Options go in front of `bash`, for example a Tennessee device you will give away:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/ufjt78/doomsday/main/install.sh | sudo AP_SSID=Doomsday-2 FORGET_SETUP_WIFI=1 bash
+curl -fsSL https://raw.githubusercontent.com/ufjt78/doomsday/main/install.sh | sudo REGION=TN AP_SSID=Doomsday-2 FORGET_SETUP_WIFI=1 bash
 ```
 
 See the top of `install.sh` for the full list. Advanced users can run the stages separately with
@@ -35,6 +42,11 @@ See the top of `install.sh` for the full list. Advanced users can run the stages
 Content is big. `TIER=lite` is about 19 GB (fits a 32 GB card); `TIER=full` is about 103 GB (needs 128 GB).
 Downloading over Wi-Fi takes many hours; see `docs/BUILDING.md` for the much faster "download once on a PC, copy
 with a card reader" route and for building several cards.
+
+## Updating
+
+Devices install tagged releases. To update one later, connect it to the internet once and run
+`sudo doomsday-update --wifi "Your WiFi"`; it does the rest and re-locks itself. See `docs/UPDATING.md`.
 
 ## Which Pi?
 
@@ -51,10 +63,11 @@ provision/   the installer
 profiles/    per-model settings (memory limits, kiwix source, whether to index on-device)
 config/      your device settings (device.env is git-ignored)
 src/         code, service files, nginx and hotspot config, page sources
+regions/     state packs: phone numbers, local guides, weather radio, field guide, map area (docs/REGIONS.md)
 content/     manifest.json (every download, with checksum and url), page data
 tools/       manifest generator, content downloader, guide builder, legacy one-off scripts
 tests/       selftest.sh (pages, services, search, upload round-trip, read-only check)
-docs/        architecture, building, Zero W notes, adding content
+docs/        architecture, building, Zero W notes, regions, updating
 ```
 
 ## Safety and honesty
@@ -64,7 +77,7 @@ docs/        architecture, building, Zero W notes, adding content
 * The field guide, pantry recipes and off-grid solar pages are written from general knowledge and public safety
   sources, not by experts. They carry their own warnings. Never eat a plant from a photo alone. Electrical work can
   kill: use a qualified electrician when you can.
-* Phone numbers and radio details are for Central Florida and need checking for anywhere else.
+* Phone numbers and guides come from each state pack. A pack marked unverified says so on its pages.
 * This project does not include, and will not accept contributions of, weapons, explosives or booby-trap manuals.
 
 ## Licence

@@ -45,12 +45,10 @@ update the entry, and keep a copy of anything irreplaceable.
 
 ## Known gaps
 
-* `CONTENT_ROOT` must be `/srv` (the legacy guide builder writes there).
 * The field-guide photos and the map's JavaScript, fonts and sprites are fetched from CDNs by `tools/build_guide.sh`
   and `tools/map_assets.sh` and are not checksummed. `maplibre-gl`, `pmtiles` and `basemaps` are fetched by major
   version; pin exact versions before you rely on this long term.
-* `florida.pmtiles` has no direct url. Extract it with the `pmtiles` tool from a Protomaps build (the command is in the
-  manifest entry), or copy it from a reference device. Protomaps keeps only recent daily builds.
-* Pages contain Central Florida phone numbers and a Florida weather-radio page. These are the first things a
-  region pack should replace.
+* The map is cut on the device by `tools/make_map.sh` from the newest Protomaps build, so two devices built on
+  different days can have slightly different maps. A Pi Zero cannot cut its own map; see `REGIONS.md`.
+* Region packs other than Florida have not been checked by someone local (see `REGIONS.md`).
 * No automated link checker yet. Run `tools/fetch_content.py --dry-run` occasionally to see what is missing.
