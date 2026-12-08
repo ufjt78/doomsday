@@ -8,19 +8,29 @@ It needs nothing else on the network once built.
 Built for Central Florida first (county guides, weather radio, a Florida map). Region material is kept in separate
 pages so other places can swap in their own.
 
-## Build a device (about an hour of your time, plus download time)
+## Build a device
 
-1. Write **Raspberry Pi OS Lite** to an SD card with Raspberry Pi Imager. Pick the 32-bit image for Pi Zero / Pi 1,
-   64-bit for everything else. In Imager's settings turn on SSH and enter your home Wi-Fi so you can reach it.
-2. Copy `config/device.env.example` to `config/device.env` and edit it.
-3. On the Pi (or over SSH), from a checkout of this repo:
+1. Write **Raspberry Pi OS Lite** to a 128 GB SD card with Raspberry Pi Imager (32-bit for Pi Zero / Pi 1, 64-bit
+   for everything else). In Imager's settings pick a hostname, turn on SSH and enter your home Wi-Fi.
+2. Boot the Pi, SSH in, and run:
 
 ```
-sudo ./provision/provision.sh install  --profile pi3     # pi-zero | pi3 | pi4
-sudo ./provision/provision.sh content                    # downloads + verifies (resumable)
-sudo ./provision/provision.sh finalize                   # library, search index, self-test
-sudo ./provision/provision.sh lock                       # read-only root, then reboot
+curl -fsSL https://raw.githubusercontent.com/ufjt78/doomsday/main/install.sh | sudo bash
 ```
+
+That is the whole build. It detects the Pi model, installs everything, downloads and checks the content, builds the
+search index, runs a self-test and turns on the read-only root. It runs in the background, so you can close SSH;
+watch it with `journalctl -fu doomsday-build` and reboot when it says `BUILD COMPLETE`. If it is interrupted, run the
+same command again and it carries on.
+
+Options go in front of `bash`, for example a second device you will give away:
+
+```
+curl -fsSL https://raw.githubusercontent.com/ufjt78/doomsday/main/install.sh | sudo AP_SSID=Doomsday-2 FORGET_SETUP_WIFI=1 bash
+```
+
+See the top of `install.sh` for the full list. Advanced users can run the stages separately with
+`provision/provision.sh` (install, content, finalize, lock).
 
 Content is big. `TIER=lite` is about 19 GB (fits a 32 GB card); `TIER=full` is about 103 GB (needs 128 GB).
 Downloading over Wi-Fi takes many hours; see `docs/BUILDING.md` for the much faster "download once on a PC, copy
@@ -49,8 +59,8 @@ docs/        architecture, building, Zero W notes, adding content
 
 ## Safety and honesty
 
-* The hotspot is **open**. Anything uploaded to `/docs/` is visible to everyone connected. By default uploads
-  need a PIN (`REQUIRE_PIN=1`). Do not store IDs or account numbers on it.
+* The hotspot is **open**, and so is `/docs/`: anyone connected can view, upload and delete documents.
+  Do not store IDs or account numbers on it.
 * The field guide, pantry recipes and off-grid solar pages are written from general knowledge and public safety
   sources, not by experts. They carry their own warnings. Never eat a plant from a photo alone. Electrical work can
   kill: use a qualified electrician when you can.
