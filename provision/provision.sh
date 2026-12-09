@@ -146,8 +146,10 @@ do_install() {
 # ---- content ----------------------------------------------------------------
 do_content() {
   say "Downloading $TIER content into $CONTENT_ROOT (resumable; safe to stop and re-run)"
+  # A few failed downloads should not stop the build; re-running the installer later fetches what is missing.
   python3 "$REPO/tools/fetch_content.py" --root "$CONTENT_ROOT" --tier "$TIER" \
-    --manifest "$REPO/content/manifest.json" --manifest "$REPO/regions/$REGION/manifest.json"
+    --manifest "$REPO/content/manifest.json" --manifest "$REPO/regions/$REGION/manifest.json" ||
+    echo "WARNING: some downloads failed (listed above). The build continues; run the install command again later to fetch them."
   say "Page data (manual list, audiobook list)"
   install -d "$CONTENT_ROOT/www/ref" "$CONTENT_ROOT/www/audio"
   [ ! -f "$REPO/content/ref-manifest.json" ] || install -m 644 "$REPO/content/ref-manifest.json" "$CONTENT_ROOT/www/ref/manifest.json"

@@ -38,15 +38,22 @@ def download(url, dest):
     part = dest + ".part"
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     if shutil.which("aria2c"):
-        cmd = ["aria2c", "-c", "-x4", "-s4", "--console-log-level=warn", "--summary-interval=0",
+        # --async-dns=false: aria2's own resolver times out on some networks ("Timeout while contacting DNS
+        # servers"); the system resolver is reliable. --max-tries/--retry-wait ride out short Wi-Fi drops.
+        cmd = ["aria2c", "-c", "-x4", "-s4", "--async-dns=false", "--max-tries=5", "--retry-wait=10",
+               "--console-log-level=warn", "--summary-interval=0",
                "--user-agent=" + UA, "-d", os.path.dirname(part), "-o", os.path.basename(part), url]
     else:
         cmd = ["curl", "-fL", "-C", "-", "-A", UA, "--retry", "5", "--retry-delay", "5", "-o", part, url]
-    rc = subprocess.call(cmd)
-    if rc != 0 or not os.path.exists(part):
-        return False
-    os.replace(part, dest)
-    return True
+    for attempt in range(3):
+        if attempt:
+            print("  retrying in %d s (attempt %d of 3)" % (30 * attempt, attempt + 1), flush=True)
+            time.sleep(30 * attempt)
+        rc = subprocess.call(cmd)
+        if rc == 0 and os.path.exists(part):
+            os.replace(part, dest)
+            return True
+    return False
 
 
 def main():
