@@ -45,8 +45,7 @@ To use your own build instead, set `KIWIX_BIN_DIR` in `config/device.env`.
    Leave out `FORGET_SETUP_WIFI=1` for one you keep. Expect a day or more: about 100 GB over the Zero's Wi-Fi,
    checksums on a slow CPU, then the search index.
 3. Watch with `journalctl -fu doomsday-build`. When it says `BUILD COMPLETE`, reboot.
-   The Zero cannot cut its own map (no ARMv6 build of the map tool): copy the state's `.pmtiles` file in from a
-   64-bit Pi before the lock step (`REGIONS.md`, "Maps on a Pi Zero"), or use `NO_LOCK=1` and copy it after.
+   The map is downloaded ready-made from the project's GitHub "maps" release, like on any other Pi.
 4. Test the hotspot from a phone: the landing page opens by itself, search, play an audio chapter, load the map.
 
 Faster alternative for the content: build the software only (`NO_LOCK=1`), then copy the content store from another

@@ -1,0 +1,48 @@
+# Builds each state's offline map (.pmtiles) from the newest Protomaps world build and publishes them as
+# assets of the "maps" release, with SHA256SUMS. Devices download from there (tools/make_map.sh), so no Pi
+# has to cut its own map. Runs by hand, when a region's map settings change, and monthly.
+name: Build state maps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["regions/*/region.json", ".github/workflows/maps.yml"]
+  schedule:
+    - cron: "17 6 3 * *"
+permissions:
+  contents: write
+concurrency: maps
+jobs:
+  maps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install go-pmtiles (pinned, checksum-verified)
+        run: |
+          curl -fsSL -o p.tgz https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz
+          echo "3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f  p.tgz" | sha256sum -c -
+          tar -xzf p.tgz pmtiles && sudo install -m 755 pmtiles /usr/local/bin/pmtiles
+      - name: Extract one map per region
+        run: |
+          build="$(curl -fsSL https://build-metadata.protomaps.dev/builds.json | python3 -c 'import json,sys; print(sorted(b["key"] for b in json.load(sys.stdin))[-1])')"
+          echo "Protomaps build: $build"
+          mkdir -p out
+          for r in regions/*/region.json; do
+            read -r file bbox maxzoom < <(python3 -c 'import json,sys; m=json.load(open(sys.argv[1]))["map"]; print(m["file"], ",".join(map(str,m["bbox"])), m.get("maxzoom",14))' "$r")
+            echo "== $r -> $file ($bbox, z0-$maxzoom)"
+            pmtiles extract "https://build.protomaps.com/$build" "out/$file" --bbox="$bbox" --maxzoom="$maxzoom"
+            pmtiles verify "out/$file"
+          done
+          (cd out && sha256sum *.pmtiles > SHA256SUMS && echo "$build" > BUILD && ls -la)
+      - name: Publish to the "maps" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Offline state maps built from Protomaps build $(cat out/BUILD) on $(date -u +%F). Map data (c) OpenStreetMap contributors, ODbL. Devices download these automatically."
+          if gh release view maps >/dev/null 2>&1; then
+            gh release edit maps --notes "$notes"
+          else
+            gh release create maps --title "State maps" --notes "$notes" --latest=false --target main
+          fi
+          gh release upload maps out/*.pmtiles out/SHA256SUMS out/BUILD --clobber

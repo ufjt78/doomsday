@@ -19,8 +19,10 @@ The installer asks which pack to use, or takes `REGION=TN`. One device carries o
 | `guide.py` | `/guide/`: dangerous animals, toxic and edible plants, invasives, crop planting windows | Same format as `regions/FL/guide.py`. Photos are fetched from Wikimedia Commons at build time. |
 | `manifest.json` | The PDFs behind `/local/` and `/garden/` | Same format as `content/manifest.json` (url, bytes, sha256). |
 
-The map is cut from the newest Protomaps world build using `region.json` → `map.bbox` by
-`tools/make_map.sh`. That needs a 64-bit Pi or PC; see "Maps on a Pi Zero" below.
+Maps are built on GitHub, not on the Pi: `.github/workflows/maps.yml` cuts every region's map from the newest
+Protomaps world build (using `region.json` → `map.bbox`) and publishes it with checksums on the **maps** release.
+It runs monthly, whenever a region's map settings change, and by hand from the Actions tab. Devices download
+their state's file from there (`tools/make_map.sh`), so a Pi Zero gets its map like any other Pi.
 
 ### region.json
 
@@ -46,17 +48,9 @@ The map is cut from the newest Protomaps world build using `region.json` → `ma
    (copy `src/www` to `/tmp/www` first) and open the files in a browser.
 6. Leave `UNVERIFIED` in `status` until someone who lives there has checked the phone numbers.
 
-## Maps on a Pi Zero
+## If the map download fails
 
-The map tool (go-pmtiles) has no build for the Zero's ARMv6 CPU, so a Zero cannot cut its own map. The easy way:
-if another Doomsday with the same state is on your network, build with `MAP_FROM=http://<its address>` and the
-installer copies the map from it. Otherwise make the file on any 64-bit Pi or Linux PC and copy it across:
-
-```
-sudo bash tools/make_map.sh /tmp/mapout . TN        # writes /tmp/mapout/www/map/tennessee.pmtiles
-scp /tmp/mapout/www/map/tennessee.pmtiles pi@doomsday-zero.local:/tmp/
-# on the Zero, while it is still writable (before the lock step):
-sudo install -m 644 /tmp/tennessee.pmtiles /srv/www/map/
-```
-
-Until the file is there, the map page says it is missing; everything else works.
+`tools/make_map.sh` falls back to copying from another Doomsday (`MAP_FROM=http://<address>`) and then to cutting
+the map on the device, which needs a 64-bit Pi. Until a map file is there, the map page says it is missing;
+everything else works. Adding a new region: push it, then run "Build state maps" in the Actions tab (or wait for
+the push to trigger it) before building a device for that region.

@@ -1,11 +1,12 @@
 #!/bin/bash
-# Cut the offline map for a region out of the newest Protomaps world build.
+# Get the offline map for a region.
 #   make_map.sh <content root> <repo> <REGION>
 #
-# Uses the official go-pmtiles tool (pinned version, checksum-verified) and reads only the parts of the
+# 1. Download the ready-made file from the "maps" release on GitHub (works on every Pi, including the Zero).
+# 2. Or copy it from another Doomsday (MAP_FROM=http://...).
+# 3. Or cut it here from the newest Protomaps world build (64-bit only). That step uses the official go-pmtiles tool (pinned version, checksum-verified) and reads only the parts of the
 # world file it needs, so it downloads roughly the size of the result (a few hundred MB per state).
-# go-pmtiles has no build for ARMv6 (Pi Zero / Pi 1). On those, set MAP_FROM=http://<another doomsday>
-# to copy the file from a working device on the same network, or copy it by hand (docs/REGIONS.md).
+# go-pmtiles has no build for ARMv6 (Pi Zero / Pi 1), so a Zero relies on step 1.
 set -euo pipefail
 ROOT="${1:-/srv}"; REPO="${2:?repo}"; REGION="${3:?region}"
 PMTILES_VERSION=1.31.2
@@ -22,7 +23,20 @@ print(m["file"], ",".join(str(x) for x in m["bbox"]), m.get("maxzoom",14))' "$RE
 OUT="$ROOT/www/map/$FILE"
 if [ -s "$OUT" ]; then echo "map: $FILE already present, skipping (delete it to rebuild)"; exit 0; fi
 
-# Copy the map from another Doomsday on the network instead of cutting it (the only way on a Pi Zero).
+# 1. Normal route: download the ready-made map that GitHub builds for every region (.github/workflows/maps.yml).
+MAPS_URL="${MAPS_URL:-https://github.com/ufjt78/doomsday/releases/download/maps}"
+sum="$(curl -fsSL --retry 3 "$MAPS_URL/SHA256SUMS" 2>/dev/null | awk -v f="$FILE" '$2==f {print $1}')"
+if [ -n "$sum" ]; then
+  echo "map: downloading $FILE"
+  mkdir -p "$ROOT/www/map"
+  if curl -fL --retry 5 -C - -o "$OUT.part" "$MAPS_URL/$FILE" && echo "$sum  $OUT.part" | sha256sum -c - >/dev/null; then
+    mv "$OUT.part" "$OUT"; chmod a+r "$OUT"; echo "map: done, $(du -h "$OUT" | cut -f1)"; exit 0
+  fi
+  rm -f "$OUT.part"
+  echo "map: download failed or did not match its checksum; trying other ways"
+fi
+
+# 2. Optional: copy the map from another Doomsday on the network.
 if [ -n "${MAP_FROM:-}" ]; then
   echo "map: copying $FILE from $MAP_FROM"
   mkdir -p "$ROOT/www/map"
@@ -31,6 +45,7 @@ if [ -n "${MAP_FROM:-}" ]; then
   fi
   echo "map: could not copy from $MAP_FROM; trying to cut it here instead"
 fi
+# 3. Last resort: cut it here.
 arch="$(uname -m)"
 if [ -z "${SHA[$arch]:-}" ]; then
   echo "map: no pmtiles tool for $arch. Copy $FILE into $ROOT/www/map/ from a 64-bit machine (docs/REGIONS.md)."

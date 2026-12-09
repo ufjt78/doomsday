@@ -48,7 +48,7 @@ update the entry, and keep a copy of anything irreplaceable.
 * The field-guide photos and the map's JavaScript, fonts and sprites are fetched from CDNs by `tools/build_guide.sh`
   and `tools/map_assets.sh` and are not checksummed. `maplibre-gl`, `pmtiles` and `basemaps` are fetched by major
   version; pin exact versions before you rely on this long term.
-* The map is cut on the device by `tools/make_map.sh` from the newest Protomaps build, so two devices built on
-  different days can have slightly different maps. A Pi Zero cannot cut its own map; see `REGIONS.md`.
+* State maps are built monthly on GitHub (`.github/workflows/maps.yml`) and downloaded by each device, so two
+  devices built in different months can have slightly different maps.
 * Region packs other than Florida have not been checked by someone local (see `REGIONS.md`).
 * No automated link checker yet. Run `tools/fetch_content.py --dry-run` occasionally to see what is missing.
