@@ -40,11 +40,14 @@ def download(url, dest):
     if shutil.which("aria2c"):
         # --async-dns=false: aria2's own resolver times out on some networks ("Timeout while contacting DNS
         # servers"); the system resolver is reliable. --max-tries/--retry-wait ride out short Wi-Fi drops.
+        # Quiet: no progress readout or result table (one log line per file); errors still print.
+        # Live progress: run doomsday-progress.
         cmd = ["aria2c", "-c", "-x4", "-s4", "--async-dns=false", "--max-tries=5", "--retry-wait=10",
-               "--console-log-level=warn", "--summary-interval=0",
+               "--console-log-level=error", "--summary-interval=0", "--show-console-readout=false", "--file-allocation=none",
+               "--download-result=hide",
                "--user-agent=" + UA, "-d", os.path.dirname(part), "-o", os.path.basename(part), url]
     else:
-        cmd = ["curl", "-fL", "-C", "-", "-A", UA, "--retry", "5", "--retry-delay", "5", "-o", part, url]
+        cmd = ["curl", "-sSfL", "-C", "-", "-A", UA, "--retry", "5", "--retry-delay", "5", "-o", part, url]
     for attempt in range(3):
         if attempt:
             print("  retrying in %d s (attempt %d of 3)" % (30 * attempt, attempt + 1), flush=True)
@@ -80,6 +83,22 @@ def main():
 
     ok = skipped = failed = nourl = 0
     problems = []
+    todo = [e for e in want if not have(e, os.path.join(a.root, e["dest"]))]
+    done_bytes = 0
+
+    def progress(e, i):
+        # Read by doomsday-progress for its live status line.
+        try:
+            os.makedirs("/run/doomsday", exist_ok=True)
+            with open("/run/doomsday/progress.json.tmp", "w") as f:
+                json.dump({"i": i, "n": len(todo), "file": e["dest"], "part": os.path.join(a.root, e["dest"]) + ".part",
+                           "bytes": e.get("bytes", 0), "done_bytes": done_bytes, "todo_bytes": todo_bytes,
+                           "failed": failed, "t": time.time()}, f)
+            os.replace("/run/doomsday/progress.json.tmp", "/run/doomsday/progress.json")
+        except OSError:
+            pass
+
+    i = 0
     for e in want:
         dest = os.path.join(a.root, e["dest"])
         if have(e, dest):
@@ -90,9 +109,11 @@ def main():
             nourl += 1
             problems.append("no url: " + e["dest"] + (" (" + e["how"] + ")" if e.get("how") else ""))
             continue
-        print("GET", e["dest"], "%.0f MB" % (e.get("bytes", 0) / 1e6), flush=True)
+        i += 1
+        print("[%d/%d] GET %s %.0f MB" % (i, len(todo), e["dest"], e.get("bytes", 0) / 1e6), flush=True)
         if a.dry_run:
             continue
+        progress(e, i)
         if not download(url, dest):
             failed += 1
             problems.append("download failed: " + e["dest"])
@@ -110,6 +131,11 @@ def main():
                     problems.append(msg)
                     continue
         ok += 1
+        done_bytes += e.get("bytes", 0)
+    try:
+        os.remove("/run/doomsday/progress.json")
+    except OSError:
+        pass
     print("\ndownloaded %d, already present %d, failed %d, no-url %d" % (ok, skipped, failed, nourl))
     for p in problems:
         print(" -", p)

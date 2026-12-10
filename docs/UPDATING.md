@@ -19,7 +19,7 @@ The Doomsday hotspot comes back when it has finished. Uploaded documents are kep
 
 * `sudo doomsday-update --check` shows the installed and newest versions.
 * Leave out `--wifi` if the Pi already knows a network.
-* Progress: `journalctl -fu doomsday-update`, or the log in `/var/lib/doomsday/update/log`.
+* Progress: `doomsday-progress` (one live line), `journalctl -fu doomsday-update`, or the log in `/var/lib/doomsday/update/log`.
 * If there is no internet, nothing changes: it re-locks and reboots.
 
 The installed version is shown at the bottom of the home page.

@@ -27,7 +27,7 @@ curl -fsSL https://raw.githubusercontent.com/ufjt78/doomsday/main/install.sh | s
 
 That is the whole build. It detects the Pi model, installs everything, downloads and checks the content, builds the
 search index, runs a self-test and turns on the read-only root. It runs in the background, so you can close SSH;
-watch it with `journalctl -fu doomsday-build` and reboot when it says `BUILD COMPLETE`. If it is interrupted, run the
+watch it with `doomsday-progress` (one live line) or `journalctl -fu doomsday-build` (full log) and reboot when it says `BUILD COMPLETE`. If it is interrupted, run the
 same command again and it carries on.
 
 It asks which state pack to install. Options go in front of `bash`, for example a Tennessee device you will give away:

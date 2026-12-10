@@ -18,7 +18,7 @@
 # Example:  curl -fsSL .../install.sh | sudo REGION=TN AP_SSID=Doomsday-2 FORGET_SETUP_WIFI=1 bash
 #
 # The build runs in the background as the systemd unit "doomsday-build", so it survives a dropped SSH session.
-# Watch it with:  journalctl -fu doomsday-build      Re-run this command at any time to resume.
+# Watch it with:  doomsday-progress   (or journalctl -fu doomsday-build)   Re-run this command at any time to resume.
 set -euo pipefail
 
 REPO_URL="${DOOMSDAY_REPO:-https://github.com/ufjt78/doomsday.git}"
@@ -135,7 +135,8 @@ cat <<MSG
 The build is running in the background. It downloads tens of GB, so expect many hours (overnight or longer
 on a Pi Zero). It is safe to close SSH. To watch it:
 
-    journalctl -fu doomsday-build
+    doomsday-progress                 one live status line (Ctrl+C stops watching, not the build)
+    journalctl -fu doomsday-build     the full log, one line per step and per file
 
 If the Pi reboots or loses power, the build carries on by itself when it starts up again. If it fails
 (a network outage, say), it retries every 5 minutes. You can also run the same install command again.

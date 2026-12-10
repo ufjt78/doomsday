@@ -24,7 +24,7 @@ while [ $# -gt 0 ]; do
 done
 CONFIG_FILE="${CONFIG_FILE:-$REPO/config/device.env}"
 
-say()  { printf '\n== %s\n' "$*"; }
+say()  { printf '\n== %s\n' "$*"; mkdir -p /run/doomsday 2>/dev/null && printf '%s\n' "$*" > /run/doomsday/stage 2>/dev/null || true; }
 die()  { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || die "run as root (sudo)"
 [ "$CMD" != help ] || { sed -n '2,14p' "$0"; exit 0; }

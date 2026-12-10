@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Live, one-line view of a Doomsday build or update. Ctrl+C to stop watching (the build keeps going).
+
+  doomsday-progress
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+STAGE = "/run/doomsday/stage"
+PROG = "/run/doomsday/progress.json"
+
+
+def read(path):
+    try:
+        return open(path).read().strip()
+    except OSError:
+        return ""
+
+
+def active(unit):
+    r = subprocess.run(["systemctl", "is-active", unit], capture_output=True, text=True)
+    return r.stdout.strip() in ("active", "activating", "reloading")
+
+
+def gb(n):
+    return "%.1f GB" % (n / 1e9) if n >= 1e9 else "%.0f MB" % (n / 1e6)
+
+
+def hms(s):
+    s = int(s)
+    return "%dh%02dm" % (s // 3600, s % 3600 // 60) if s >= 3600 else "%dm%02ds" % (s // 60, s % 60)
+
+
+def line(width, last):
+    stage = read(STAGE) or "starting"
+    try:
+        p = json.loads(read(PROG) or "null")
+    except ValueError:
+        p = None
+    if not p:
+        return stage, last
+    try:
+        part = os.path.getsize(p["part"])
+    except OSError:
+        part = 0
+    now = time.time()
+    done = p["done_bytes"] + part
+    rate = 0.0
+    if last and last[0] == p["file"] and now > last[2]:
+        rate = max(0.0, (part - last[1]) / (now - last[2]))
+    eta = (p["todo_bytes"] - done) / rate if rate > 0 else 0
+    pct = 100.0 * done / p["todo_bytes"] if p["todo_bytes"] else 0
+    name = os.path.basename(p["file"])
+    s = "Downloading %d/%d  %s of %s (%.0f%%)  %s/s%s%s  %s" % (
+        p["i"], p["n"], gb(done), gb(p["todo_bytes"]), pct, gb(rate) if rate else "-",
+        ("  about " + hms(eta) + " left") if eta else "", ("  failed " + str(p["failed"])) if p["failed"] else "", name)
+    return s[:width - 1], (p["file"], part, now)
+
+
+def main():
+    units = ["doomsday-build", "doomsday-update"]
+    if not any(active(u) for u in units):
+        print("No build or update is running. Last log lines:")
+        subprocess.run(["journalctl", "-u", "doomsday-build", "-u", "doomsday-update", "-n", "8", "-o", "cat", "--no-pager"])
+        return
+    last = None
+    try:
+        while any(active(u) for u in units):
+            width = os.get_terminal_size().columns if sys.stdout.isatty() else 200
+            text, last = line(width, last)
+            sys.stdout.write("\r\033[K" + text)
+            sys.stdout.flush()
+            time.sleep(3)
+        print("\nFinished. Last log lines:")
+        subprocess.run(["journalctl", "-u", "doomsday-build", "-u", "doomsday-update", "-n", "5", "-o", "cat", "--no-pager"])
+    except KeyboardInterrupt:
+        print("\n(still running in the background)")
+
+
+if __name__ == "__main__":
+    main()

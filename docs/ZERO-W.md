@@ -44,7 +44,7 @@ To use your own build instead, set `KIWIX_BIN_DIR` in `config/device.env`.
 
    Leave out `FORGET_SETUP_WIFI=1` for one you keep. Expect a day or more: about 100 GB over the Zero's Wi-Fi,
    checksums on a slow CPU, then the search index.
-3. Watch with `journalctl -fu doomsday-build`. When it says `BUILD COMPLETE`, reboot.
+3. Watch with `doomsday-progress` (one live line) or `journalctl -fu doomsday-build` (full log). When it says `BUILD COMPLETE`, reboot.
    The map is downloaded ready-made from the project's GitHub "maps" release, like on any other Pi.
 4. Test the hotspot from a phone: the landing page opens by itself, search, play an audio chapter, load the map.
 
