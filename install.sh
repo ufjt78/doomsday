@@ -92,11 +92,43 @@ done
 chmod 600 "$cfg"
 
 # ---- run the build in the background --------------------------------------------------------
+# A real (not transient) service, so a reboot or power cut in the middle of a long build resumes by itself.
+# The service removes itself when the build finishes. Its log is kept on disk (persistent journal).
 lock_step="lock"; [ "${NO_LOCK:-0}" = 1 ] && lock_step=""
-systemctl reset-failed doomsday-build 2>/dev/null || true
+mkdir -p /var/log/journal && systemctl restart systemd-journald 2>/dev/null || true
 systemctl stop doomsday-build 2>/dev/null || true
-systemd-run --unit=doomsday-build --description="Doomsday build" --collect \
-  /bin/bash -c "set -e; bash '$DEST/provision/provision.sh' all --profile '$profile'; ${lock_step:+bash '$DEST/provision/provision.sh' lock; echo 'BUILD COMPLETE. Reboot to finish: sudo reboot'}"
+cat > /usr/local/sbin/doomsday-build <<EOS
+#!/bin/bash
+set -e
+echo "Doomsday build: \$(cat '$DEST/VERSION'), profile $profile"
+bash '$DEST/provision/provision.sh' all --profile '$profile'
+${lock_step:+bash '$DEST/provision/provision.sh' lock}
+systemctl disable doomsday-build.service >/dev/null 2>&1 || true
+rm -f /etc/systemd/system/doomsday-build.service
+echo 'BUILD COMPLETE. Reboot to finish: sudo reboot'
+EOS
+chmod 755 /usr/local/sbin/doomsday-build
+cat > /etc/systemd/system/doomsday-build.service <<EOS
+[Unit]
+Description=Doomsday build (resumes after a reboot until it finishes)
+Wants=network-online.target
+After=network-online.target NetworkManager.service
+# Give up after 20 failed tries in a day (a permanent error should not loop forever).
+StartLimitIntervalSec=1d
+StartLimitBurst=20
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/doomsday-build
+TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=5min
+[Install]
+WantedBy=multi-user.target
+EOS
+systemctl daemon-reload
+systemctl enable doomsday-build.service >/dev/null 2>&1
+systemctl reset-failed doomsday-build 2>/dev/null || true
+systemctl start --no-block doomsday-build
 
 cat <<MSG
 
@@ -105,6 +137,7 @@ on a Pi Zero). It is safe to close SSH. To watch it:
 
     journalctl -fu doomsday-build
 
-If it stops (power cut, network drop), run the same install command again; it resumes where it left off.
+If the Pi reboots or loses power, the build carries on by itself when it starts up again. If it fails
+(a network outage, say), it retries every 5 minutes. You can also run the same install command again.
 When the log says BUILD COMPLETE, reboot.
 MSG
