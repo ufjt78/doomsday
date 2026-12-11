@@ -95,7 +95,9 @@ chmod 600 "$cfg"
 # A real (not transient) service, so a reboot or power cut in the middle of a long build resumes by itself.
 # The service removes itself when the build finishes. Its log is kept on disk (persistent journal).
 lock_step="lock"; [ "${NO_LOCK:-0}" = 1 ] && lock_step=""
-mkdir -p /var/log/journal && systemctl restart systemd-journald 2>/dev/null || true
+mkdir -p /var/log/journal /etc/systemd/journald.conf.d
+printf '[Journal]\nStorage=persistent\nSystemMaxUse=50M\n' > /etc/systemd/journald.conf.d/doomsday.conf
+systemctl restart systemd-journald 2>/dev/null || true
 systemctl stop doomsday-build 2>/dev/null || true
 cat > /usr/local/sbin/doomsday-build <<EOS
 #!/bin/bash

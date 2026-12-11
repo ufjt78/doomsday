@@ -124,6 +124,12 @@ do_install() {
   raspi-config nonint do_wifi_country "$WIFI_COUNTRY" || true
   rfkill unblock wifi || true
 
+  say "Wi-Fi power saving off"
+  # The Pi's Wi-Fi power saving causes dropouts under long, heavy transfers (and slow hotspot replies).
+  mkdir -p /etc/NetworkManager/conf.d
+  printf '[connection]\nwifi.powersave=2\n' > /etc/NetworkManager/conf.d/doomsday-wifi-powersave.conf
+  iw dev wlan0 set power_save off 2>/dev/null || true
+
   say "Hotspot profile"
   nmcli con delete doomsday-ap >/dev/null 2>&1 || true
   nmcli con add type wifi ifname wlan0 con-name doomsday-ap autoconnect no ssid "$AP_SSID" \
