@@ -42,12 +42,24 @@ def download(url, dest):
         # servers"); the system resolver is reliable. --max-tries/--retry-wait ride out short Wi-Fi drops.
         # Quiet: no progress readout or result table (one log line per file); errors still print.
         # Live progress: run doomsday-progress.
+        # Accept: */* and --follow-metalink=false: download.kiwix.org (MirrorBrain) otherwise answers aria2
+        # with a Metalink mirror list, which aria2 saved in place of the file.
         cmd = ["aria2c", "-c", "-x4", "-s4", "--async-dns=false", "--max-tries=5", "--retry-wait=10",
+               "--follow-metalink=false", "--header=Accept: */*",
                "--console-log-level=error", "--summary-interval=0", "--show-console-readout=false", "--file-allocation=none",
                "--download-result=hide",
                "--user-agent=" + UA, "-d", os.path.dirname(part), "-o", os.path.basename(part), url]
     else:
         cmd = ["curl", "-sSfL", "-C", "-", "-A", UA, "--retry", "5", "--retry-delay", "5", "-o", part, url]
+    # A .part that holds an XML/HTML page (an earlier mirror list or error page) would be "resumed" into a
+    # corrupt file; throw it away first.
+    try:
+        with open(part, "rb") as f:
+            head = f.read(64).lstrip()
+        if head.startswith(b"<"):
+            os.remove(part)
+    except OSError:
+        pass
     for attempt in range(3):
         if attempt:
             print("  retrying in %d s (attempt %d of 3)" % (30 * attempt, attempt + 1), flush=True)
