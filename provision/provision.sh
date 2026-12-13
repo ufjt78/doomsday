@@ -97,6 +97,7 @@ do_install() {
   install -m 644 "$REPO"/src/lib/doomsday/*.py /usr/local/lib/doomsday/
   install -m 755 "$REPO"/src/sbin/* /usr/local/sbin/
   install -m 644 "$REPO"/src/systemd/*.service /etc/systemd/system/
+  install -m 644 "$REPO"/src/systemd/*.timer /etc/systemd/system/
   install -m 440 "$REPO"/src/sudoers/doomsday-docs /etc/sudoers.d/doomsday-docs
   visudo -cf /etc/sudoers.d/doomsday-docs >/dev/null || { rm -f /etc/sudoers.d/doomsday-docs; die "sudoers file invalid"; }
   install -m 644 "$REPO"/src/nginx/doomsday.site /etc/nginx/sites-available/doomsday
@@ -152,6 +153,7 @@ do_install() {
   systemctl daemon-reload
   nginx -t
   systemctl enable nginx doomsday-net doomsday-web kiwix avahi-daemon ssh doomsday-update
+  systemctl enable --now doomsday-netwatch.timer
   systemctl restart nginx doomsday-web
   echo "install done. Next: provision.sh content"
 }

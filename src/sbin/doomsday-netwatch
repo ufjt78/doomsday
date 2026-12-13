@@ -1,0 +1,25 @@
+#!/bin/bash
+# Network watchdog for long builds and updates (run every minute by doomsday-netwatch.timer).
+# The Pi Zero W's Wi-Fi firmware can crash under hours of heavy traffic ("brcmf_proto_bcdc_msg failed
+# w/status -110"): the system keeps running but the network never comes back. While a build or update is
+# running, this checks the router answers; after 3 failed minutes it reloads the Wi-Fi driver, after 6 it
+# reboots (builds and updates resume after a reboot). Outside a build or update it does nothing.
+STATE=/run/doomsday/netwatch
+mkdir -p /run/doomsday
+busy=0
+for u in doomsday-build doomsday-update; do systemctl is-active -q "$u" && busy=1; done
+case "$(systemctl is-active doomsday-build doomsday-update 2>/dev/null)" in *activating*) busy=1 ;; esac
+[ "$busy" = 1 ] || { rm -f "$STATE"; exit 0; }
+gw="$(ip -4 route show default | awk '{print $3; exit}')"
+if [ -n "$gw" ] && ping -c 2 -W 3 "$gw" >/dev/null 2>&1; then rm -f "$STATE"; exit 0; fi
+n=$(( $(cat "$STATE" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$STATE"
+logger -t doomsday-netwatch "router not answering (${n} min)"
+if [ "$n" -eq 3 ]; then
+  logger -t doomsday-netwatch "reloading the Wi-Fi driver"
+  modprobe -r brcmfmac 2>/dev/null; sleep 3; modprobe brcmfmac 2>/dev/null
+  sleep 20; nmcli dev wifi rescan >/dev/null 2>&1; nmcli dev connect wlan0 >/dev/null 2>&1
+elif [ "$n" -ge 6 ]; then
+  logger -t doomsday-netwatch "network still down: rebooting (the build resumes after the reboot)"
+  rm -f "$STATE"; systemctl reboot
+fi
+exit 0
