@@ -124,6 +124,13 @@ do_install() {
   raspi-config nonint do_wifi_country "$WIFI_COUNTRY" || true
   rfkill unblock wifi || true
 
+  say "Hardware watchdog"
+  # If the system freezes (the Pi Zero W can, under heavy Wi-Fi traffic), the Pi's watchdog resets it within
+  # 15 seconds instead of hanging until someone pulls the plug. Builds and updates resume after a reboot.
+  mkdir -p /etc/systemd/system.conf.d
+  printf '[Manager]\nRuntimeWatchdogSec=15\nRebootWatchdogSec=2min\n' > /etc/systemd/system.conf.d/doomsday-watchdog.conf
+  systemctl daemon-reexec || true
+
   say "Wi-Fi power saving off"
   # The Pi's Wi-Fi power saving causes dropouts under long, heavy transfers (and slow hotspot replies).
   mkdir -p /etc/NetworkManager/conf.d
@@ -153,6 +160,7 @@ do_install() {
 do_content() {
   say "Downloading $TIER content into $CONTENT_ROOT (resumable; safe to stop and re-run)"
   # A few failed downloads should not stop the build; re-running the installer later fetches what is missing.
+  DOOMSDAY_DL_CONN="${DL_CONN:-4}" DOOMSDAY_DL_LIMIT="${DL_LIMIT:-0}" \
   python3 "$REPO/tools/fetch_content.py" --root "$CONTENT_ROOT" --tier "$TIER" \
     --manifest "$REPO/content/manifest.json" --manifest "$REPO/regions/$REGION/manifest.json" ||
     echo "WARNING: some downloads failed (listed above). The build continues; run the install command again later to fetch them."

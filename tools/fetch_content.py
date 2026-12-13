@@ -44,13 +44,16 @@ def download(url, dest):
         # Live progress: run doomsday-progress.
         # Accept: */* and --follow-metalink=false: download.kiwix.org (MirrorBrain) otherwise answers aria2
         # with a Metalink mirror list, which aria2 saved in place of the file.
-        cmd = ["aria2c", "-c", "-x4", "-s4", "--async-dns=false", "--max-tries=5", "--retry-wait=10",
+        # DOOMSDAY_DL_CONN / DOOMSDAY_DL_LIMIT come from the device profile (gentler on a Pi Zero).
+        conn = os.environ.get("DOOMSDAY_DL_CONN", "4")
+        cmd = ["aria2c", "-c", "-x" + conn, "-s" + conn, "--async-dns=false", "--max-tries=5", "--retry-wait=10",
+               "--max-overall-download-limit=" + os.environ.get("DOOMSDAY_DL_LIMIT", "0"),
                "--follow-metalink=false", "--header=Accept: */*",
                "--console-log-level=error", "--summary-interval=0", "--show-console-readout=false", "--file-allocation=none",
                "--download-result=hide",
                "--user-agent=" + UA, "-d", os.path.dirname(part), "-o", os.path.basename(part), url]
     else:
-        cmd = ["curl", "-sSfL", "-C", "-", "-A", UA, "--retry", "5", "--retry-delay", "5", "-o", part, url]
+        cmd = ["curl", "-sSfL", "-C", "-", "-A", UA, "--limit-rate", os.environ.get("DOOMSDAY_DL_LIMIT", "0"), "--retry", "5", "--retry-delay", "5", "-o", part, url]
     # A .part that holds an XML/HTML page (an earlier mirror list or error page) would be "resumed" into a
     # corrupt file; throw it away first.
     try:
