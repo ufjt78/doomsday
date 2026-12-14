@@ -42,9 +42,12 @@ echo "Board: $model  ->  profile: $profile"
 
 # ---- get the code ----------------------------------------------------------------------------
 here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
-if [ -n "$here" ] && [ -f "$here/provision/provision.sh" ]; then
-  DEST="$here"
+if [ -n "$here" ] && [ -f "$here/provision/provision.sh" ] && [ ! -d "$here/.git" ]; then
+  DEST="$here"                       # a plain copy (no git): use it as it is
 else
+  # Run from a git checkout (e.g. /opt/doomsday/install.sh): update that checkout to the newest release.
+  if [ -n "$here" ] && [ -d "$here/.git" ]; then DEST="$here"; fi
+  git config --global --add safe.directory "$DEST" 2>/dev/null || true
   command -v git >/dev/null || { apt-get update -y && apt-get install -y git; }
   # Install the newest release unless told otherwise, so half-finished work on main never ships.
   [ -n "$BRANCH" ] || BRANCH="$(git ls-remote --tags --refs --sort=-v:refname "$REPO_URL" 'v*' | head -1 | sed 's#.*refs/tags/##')"
