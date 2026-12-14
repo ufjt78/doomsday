@@ -55,6 +55,7 @@ do_install() {
 
   say "Packages"
   export DEBIAN_FRONTEND=noninteractive
+  DEBIAN_FRONTEND=noninteractive dpkg --configure -a --force-confold || true   # finish an upgrade cut off by a reboot
   apt-get update -y
   apt-get install -y nginx aria2 jq rsync curl unzip python3 avahi-daemon poppler-utils network-manager iw
 
