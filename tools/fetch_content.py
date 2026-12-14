@@ -25,13 +25,52 @@ def sha256_of(path, bufsize=1 << 20):
     return h.hexdigest()
 
 
-def have(entry, dest):
+VERIFIED = {}          # dest -> sha256 already checked on this device (persist/verified.json)
+VERIFIED_PATH = None
+
+
+def load_verified(root):
+    global VERIFIED, VERIFIED_PATH
+    VERIFIED_PATH = os.path.join(root, "persist", "verified.json")
+    try:
+        VERIFIED = json.load(open(VERIFIED_PATH))
+    except (OSError, ValueError):
+        VERIFIED = {}
+
+
+def save_verified():
+    if not VERIFIED_PATH:
+        return
+    try:
+        os.makedirs(os.path.dirname(VERIFIED_PATH), exist_ok=True)
+        with open(VERIFIED_PATH + ".tmp", "w") as f:
+            json.dump(VERIFIED, f)
+        os.replace(VERIFIED_PATH + ".tmp", VERIFIED_PATH)
+    except OSError:
+        pass
+
+
+def have(entry, dest, check=True):
+    """True if dest is present and good. A file of the right size is checksummed once (then remembered), so a
+    file damaged by an interrupted or bad download is caught and fetched again."""
     if not os.path.isfile(dest):
         return False
     size = entry.get("bytes")
     if size and os.path.getsize(dest) != size:
         return False
-    return True
+    want = entry.get("sha256")
+    if not check or not want or entry.get("mutable"):
+        return True
+    if VERIFIED.get(entry["dest"]) == want:
+        return True
+    print("checking %s" % entry["dest"], flush=True)
+    if sha256_of(dest) == want:
+        VERIFIED[entry["dest"]] = want
+        save_verified()
+        return True
+    print("DAMAGED (checksum mismatch), will download again:", entry["dest"], flush=True)
+    os.replace(dest, dest + ".bad")
+    return False
 
 
 def download(url, dest):
@@ -82,6 +121,7 @@ def main():
     ap.add_argument("--only", default="", help="comma list of kinds (zim,pdf,audio,...)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    load_verified(a.root)
 
     manifests = a.manifest or [os.path.join(os.path.dirname(__file__), "..", "content", "manifest.json")]
     items = []
@@ -92,13 +132,13 @@ def main():
     total = sum(e.get("bytes", 0) for e in want)
     free = shutil.disk_usage(a.root).free
     print("%d items, %.1f GB for tier '%s'; %.1f GB free under %s" % (len(want), total / 1e9, a.tier, free / 1e9, a.root))
-    todo_bytes = sum(e.get("bytes", 0) for e in want if not have(e, os.path.join(a.root, e["dest"])))
+    todo_bytes = sum(e.get("bytes", 0) for e in want if not have(e, os.path.join(a.root, e["dest"]), check=False))
     if todo_bytes > free - 3e9 and not a.dry_run:
         sys.exit("Not enough free space: need %.1f GB more than 3 GB spare." % ((todo_bytes - free + 3e9) / 1e9))
 
     ok = skipped = failed = nourl = 0
     problems = []
-    todo = [e for e in want if not have(e, os.path.join(a.root, e["dest"]))]
+    todo = [e for e in want if not have(e, os.path.join(a.root, e["dest"]), check=False)]
     done_bytes = 0
 
     def progress(e, i):
@@ -136,6 +176,9 @@ def main():
         want_sha = e.get("sha256")
         if want_sha:
             got = sha256_of(dest)
+            if got == want_sha:
+                VERIFIED[e["dest"]] = want_sha
+                save_verified()
             if got != want_sha:
                 msg = "checksum mismatch: " + e["dest"]
                 if e.get("mutable"):

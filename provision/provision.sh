@@ -184,7 +184,9 @@ do_finalize() {
   cd "$CONTENT_ROOT/kiwix"
   rm -f library.xml
   shopt -s nullglob
-  for f in zim/*.zim; do kiwix-manage library.xml add "$f"; done
+  for f in zim/*.zim; do
+    kiwix-manage library.xml add "$f" || echo "WARNING: Kiwix could not read $f (damaged?); skipped. Re-run the installer to fetch it again."
+  done
   chown doomsday:doomsday library.xml
   systemctl restart kiwix
   say "Search index"
