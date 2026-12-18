@@ -1,6 +1,6 @@
 #!/bin/bash
 # Network watchdog for long builds and updates (run every minute by doomsday-netwatch.timer).
-# The Pi Zero W's Wi-Fi firmware can crash under hours of heavy traffic ("brcmf_proto_bcdc_msg failed
+# A Pi's Wi-Fi firmware can crash under hours of heavy traffic ("brcmf_proto_bcdc_msg failed
 # w/status -110"): the system keeps running but the network never comes back. While a build or update is
 # running, this checks the router answers; after 3 failed minutes it reloads the Wi-Fi driver, after 6 it
 # reboots (builds and updates resume after a reboot). Outside a build or update it does nothing.

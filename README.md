@@ -17,8 +17,11 @@ Adding a state is a folder of data, not new code: see `docs/REGIONS.md`.
 
 ## Build a device
 
-1. Write **Raspberry Pi OS Lite** to a 128 GB SD card with Raspberry Pi Imager (32-bit for Pi Zero / Pi 1, 64-bit
-   for everything else). In Imager's settings pick a hostname, turn on SSH and enter your home Wi-Fi.
+You need a **Raspberry Pi 3 B / 3 B+ or Pi 4**, a 128 GB microSD card and a good power supply. (A Pi Zero W was
+tried and is too slow and unstable for the build; it is not supported.)
+
+1. Write **Raspberry Pi OS Lite (64-bit)** to the card with Raspberry Pi Imager. In Imager's settings pick a
+   hostname, turn on SSH and enter your home Wi-Fi.
 2. Boot the Pi, SSH in, and run:
 
 ```
@@ -30,7 +33,13 @@ search index, runs a self-test and turns on the read-only root. It runs in the b
 watch it with `doomsday-progress` (one live line) or `journalctl -fu doomsday-build` (full log) and reboot when it says `BUILD COMPLETE`. If it is interrupted, run the
 same command again and it carries on.
 
-It asks which state pack to install. Options go in front of `bash`, for example a Tennessee device you will give away:
+It asks which state pack to install (`FL` or `TN`). Options go in front of `bash`, for example a Florida device:
+
+```
+curl -fsSL https://raw.githubusercontent.com/ufjt78/doomsday/main/install.sh | sudo REGION=FL bash
+```
+
+or a Tennessee device you will give away (it forgets your home Wi-Fi when the build finishes):
 
 ```
 curl -fsSL https://raw.githubusercontent.com/ufjt78/doomsday/main/install.sh | sudo REGION=TN AP_SSID=Doomsday-2 FORGET_SETUP_WIFI=1 bash
@@ -38,6 +47,10 @@ curl -fsSL https://raw.githubusercontent.com/ufjt78/doomsday/main/install.sh | s
 
 See the top of `install.sh` for the full list. Advanced users can run the stages separately with
 `provision/provision.sh` (install, content, finalize, lock).
+
+> **Status:** the from-scratch build has run on real hardware through the download stage but has not yet been
+> completed end to end on a Pi 3B+ or Pi 4. If it stops, run the same command again, and please open an issue with
+> the last lines of `journalctl -u doomsday-build`.
 
 Content is big. `TIER=lite` is about 19 GB (fits a 32 GB card); `TIER=full` is about 103 GB (needs 128 GB).
 Downloading over Wi-Fi takes many hours; see `docs/BUILDING.md` for the much faster "download once on a PC, copy
@@ -48,13 +61,23 @@ with a card reader" route and for building several cards.
 Devices install tagged releases. To update one later, connect it to the internet once and run
 `sudo doomsday-update --wifi "Your WiFi"`; it does the rest and re-locks itself. See `docs/UPDATING.md`.
 
+## Ready-made Florida card
+
+The reference device is a Pi 3B+ with the Florida pack. If you would rather copy its 128 GB card than build from
+scratch, reach out to me ([@ufjt78](https://github.com/ufjt78), or open an issue) and I can share a card image.
+Write it to a 128 GB card with Raspberry Pi Imager ("Use custom") and boot it in a Pi 3B/3B+ or Pi 4. When it
+can't find a known Wi-Fi network it starts the open **Doomsday** hotspot about a minute after power-on.
+The card image was set up by hand before the installer existed, so `doomsday-update` is not on it; a device you
+want to keep updated is best built with the command above.
+
 ## Which Pi?
 
 | Profile | Models | Notes |
 |---|---|---|
-| `pi-zero` | Zero W, Zero, Pi 1 | 32-bit ARMv6. Slow but works. Needs a Kiwix build for ARMv6, see `docs/ZERO-W.md` |
-| `pi3` | 3 B, 3 B+, Zero 2 W | Reference device. Tested. |
-| `pi4` | 4, 400, 5 | Same software, more memory. Pi 5 untested. |
+| `pi3` | 3 B, 3 B+ | Reference device. |
+| `pi4` | 4, 400 | Same software, more memory. |
+
+Other boards (Pi Zero, Zero 2 W, Pi 1, Pi 2, Pi 5) are refused by the installer.
 
 ## What is in here
 
@@ -67,7 +90,7 @@ regions/     state packs: phone numbers, local guides, weather radio, field guid
 content/     manifest.json (every download, with checksum and url), page data
 tools/       manifest generator, content downloader, guide builder, legacy one-off scripts
 tests/       selftest.sh (pages, services, search, upload round-trip, read-only check)
-docs/        architecture, building, Zero W notes, regions, updating
+docs/        architecture, building, regions, updating
 ```
 
 ## Safety and honesty

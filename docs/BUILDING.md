@@ -1,7 +1,8 @@
 # Building a device
 
-> **Status:** `provision.sh` was written from the working reference device but has **not yet been run on a blank
-> card**. The first real test is the Pi Zero W build (see `ZERO-W.md`). Expect to fix small things the first time.
+> **Status:** the reference Florida device was built by hand on a Pi 3B+, and this installer was written from it.
+> The installer has run on real hardware through the download stage, but a full from-scratch build on a Pi 3B+ or
+> Pi 4 has not yet been completed end to end. Expect to fix small things the first time.
 
 ## Stages
 
@@ -9,7 +10,7 @@
 |---|---|---|---|
 | `provision.sh install --profile X` | packages, user, services, nginx, hotspot profile, pages | yes | 5 to 20 min |
 | `provision.sh content` | downloads and verifies the manifest for your `TIER` | yes | hours |
-| `provision.sh finalize` | builds the Kiwix library, search index, runs the self-test | no | minutes (Zero: use a prebuilt index) |
+| `provision.sh finalize` | builds the Kiwix library, search index, runs the self-test | no | minutes |
 | `provision.sh lock` | enables the read-only root | no | seconds, then reboot |
 
 All stages are re-runnable. `content` skips files that already match their size and checksum.
@@ -30,7 +31,7 @@ Windows cannot read the card's ext4 root partition, which is why the copy machin
 
 ## Prebuilt search index (for slow Pis)
 
-`doomsday-reindex` takes about 3 minutes on a Pi 3B+ and much longer on a Zero. Build it once on a faster Pi and ship
+`doomsday-reindex` takes about 3 minutes on a Pi 3B+. To skip it on a device, build it once on another Pi and ship
 `/srv/persist/index.db`. Put a copy at `content/index.db` (git-ignored) or copy it into the card by hand. `finalize`
 installs it when the profile has `INDEX_ON_DEVICE=0`.
 

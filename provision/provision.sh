@@ -1,12 +1,12 @@
 #!/bin/bash
 # Doomsday provisioner. Run as root on a fresh Raspberry Pi OS Lite card.
 #
-#   sudo ./provision/provision.sh install  --profile pi-zero   # software, services, hotspot
+#   sudo ./provision/provision.sh install  --profile pi3       # software, services, hotspot
 #   sudo ./provision/provision.sh content                      # download + verify content for TIER
 #   sudo ./provision/provision.sh finalize                     # kiwix library, search index, self-test
 #   sudo ./provision/provision.sh lock                         # turn on the read-only root (reboot after)
 #
-#   sudo ./provision/provision.sh all      --profile pi-zero   # install + content + finalize
+#   sudo ./provision/provision.sh all      --profile pi3       # install + content + finalize
 #
 # Most people should use ./install.sh instead, which picks the profile and runs everything.
 # Every step is safe to re-run.
@@ -34,7 +34,7 @@ die()  { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 # shellcheck disable=SC1090
 . "$CONFIG_FILE"
 if [ -z "$PROFILE_NAME" ] && [ -f /etc/doomsday/profile ]; then PROFILE_NAME="$(cat /etc/doomsday/profile)"; fi
-[ -n "$PROFILE_NAME" ] || die "pass --profile (pi-zero, pi3 or pi4)"
+[ -n "$PROFILE_NAME" ] || die "pass --profile (pi3 or pi4)"
 [ -f "$REPO/profiles/$PROFILE_NAME.env" ] || die "unknown profile: $PROFILE_NAME"
 # shellcheck disable=SC1090
 . "$REPO/profiles/$PROFILE_NAME.env"
@@ -80,12 +80,12 @@ do_install() {
     die "unknown KIWIX_SOURCE=$KIWIX_SOURCE"
   fi
   # Prove kiwix-serve really runs on this CPU before downloading any content: start it, fetch a page, stop it.
-  kiwix-serve --version >/dev/null 2>&1 || die "kiwix-serve does not run on this CPU. See docs/ZERO-W.md"
+  kiwix-serve --version >/dev/null 2>&1 || die "kiwix-serve does not run on this CPU (use a Pi 3 or Pi 4 with 64-bit Pi OS)"
   t="$(mktemp -d)"; echo '<library version="20110515"></library>' > "$t/library.xml"
   kiwix-serve --port 8099 --address 127.0.0.1 --library "$t/library.xml" > "$t/log" 2>&1 & kpid=$!
   ok=0; for _ in $(seq 1 30); do sleep 1; curl -fs -o /dev/null http://127.0.0.1:8099/ && { ok=1; break; }; done
   kill "$kpid" 2>/dev/null || true; wait "$kpid" 2>/dev/null || true
-  [ "$ok" = 1 ] || { cat "$t/log"; rm -rf "$t"; die "kiwix-serve started but did not serve a page on this CPU. See docs/ZERO-W.md"; }
+  [ "$ok" = 1 ] || { cat "$t/log"; rm -rf "$t"; die "kiwix-serve started but did not serve a page on this CPU (use a Pi 3 or Pi 4 with 64-bit Pi OS)"; }
   rm -rf "$t"; echo "kiwix-serve works on this CPU"
 
   say "System user and directories"
@@ -127,7 +127,7 @@ do_install() {
   rfkill unblock wifi || true
 
   say "Hardware watchdog"
-  # If the system freezes (the Pi Zero W can, under heavy Wi-Fi traffic), the Pi's watchdog resets it within
+  # If the system freezes (a Pi under heavy Wi-Fi traffic can), the Pi's watchdog resets it within
   # 15 seconds instead of hanging until someone pulls the plug. Builds and updates resume after a reboot.
   mkdir -p /etc/systemd/system.conf.d
   printf '[Manager]\nRuntimeWatchdogSec=15\nRebootWatchdogSec=2min\n' > /etc/systemd/system.conf.d/doomsday-watchdog.conf

@@ -2,11 +2,10 @@
 # Get the offline map for a region.
 #   make_map.sh <content root> <repo> <REGION>
 #
-# 1. Download the ready-made file from the "maps" release on GitHub (works on every Pi, including the Zero).
+# 1. Download the ready-made file from the "maps" release on GitHub (works on every supported Pi).
 # 2. Or copy it from another Doomsday (MAP_FROM=http://...).
 # 3. Or cut it here from the newest Protomaps world build (64-bit only). That step uses the official go-pmtiles tool (pinned version, checksum-verified) and reads only the parts of the
 # world file it needs, so it downloads roughly the size of the result (a few hundred MB per state).
-# go-pmtiles has no build for ARMv6 (Pi Zero / Pi 1), so a Zero relies on step 1.
 set -euo pipefail
 ROOT="${1:-/srv}"; REPO="${2:?repo}"; REGION="${3:?region}"
 PMTILES_VERSION=1.31.2

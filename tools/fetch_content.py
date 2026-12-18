@@ -83,7 +83,7 @@ def download(url, dest):
         # Live progress: run doomsday-progress.
         # Accept: */* and --follow-metalink=false: download.kiwix.org (MirrorBrain) otherwise answers aria2
         # with a Metalink mirror list, which aria2 saved in place of the file.
-        # DOOMSDAY_DL_CONN / DOOMSDAY_DL_LIMIT come from the device profile (gentler on a Pi Zero).
+        # DOOMSDAY_DL_CONN / DOOMSDAY_DL_LIMIT come from the device profile (gentler on a slow Pi).
         conn = os.environ.get("DOOMSDAY_DL_CONN", "4")
         cmd = ["aria2c", "-c", "-x" + conn, "-s" + conn, "--async-dns=false", "--max-tries=5", "--retry-wait=10",
                "--max-overall-download-limit=" + os.environ.get("DOOMSDAY_DL_LIMIT", "0"),

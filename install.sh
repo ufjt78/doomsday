@@ -31,11 +31,11 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 # ---- which Pi is this? ------------------------------------------------------------------------
 model="$(tr -d '\0' < /proc/device-tree/model 2>/dev/null || echo unknown)"
 case "$model" in
-  *"Zero 2"*)                 profile=pi3 ;;
-  *"Pi Zero"*|*"Model B Rev"*|*"Model B Plus"*|*"Model A"*|*"Compute Module Rev"*) profile=pi-zero ;;
-  *"Pi 3"*)                   profile=pi3 ;;
-  *"Pi 4"*|*"Pi 400"*|*"Pi 5"*|*"Compute Module 4"*|*"Compute Module 5"*) profile=pi4 ;;
-  *) die "unrecognised board: $model" ;;
+  *"Pi 3 Model"*)                                profile=pi3 ;;
+  *"Pi 4 Model"*|*"Pi 400"*)                     profile=pi4 ;;
+  *) [ -n "${DOOMSDAY_PROFILE:-}" ] || die "this board is not supported: $model
+Doomsday builds on a Raspberry Pi 3 B / 3 B+ or a Pi 4 (64-bit Raspberry Pi OS Lite).
+The Pi Zero W was tried and is too slow and unstable for the download and build." ;;
 esac
 profile="${DOOMSDAY_PROFILE:-$profile}"
 echo "Board: $model  ->  profile: $profile"
@@ -138,7 +138,7 @@ systemctl start --no-block doomsday-build
 cat <<MSG
 
 The build is running in the background. It downloads tens of GB, so expect many hours (overnight or longer
-on a Pi Zero). It is safe to close SSH. To watch it:
+on a Pi 3). It is safe to close SSH. To watch it:
 
     doomsday-progress                 one live status line (Ctrl+C stops watching, not the build)
     journalctl -fu doomsday-build     the full log, one line per step and per file

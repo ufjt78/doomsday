@@ -22,7 +22,7 @@ The installer asks which pack to use, or takes `REGION=TN`. One device carries o
 Maps are built on GitHub, not on the Pi: `.github/workflows/maps.yml` cuts every region's map from the newest
 Protomaps world build (using `region.json` → `map.bbox`) and publishes it with checksums on the **maps** release.
 It runs monthly, whenever a region's map settings change, and by hand from the Actions tab. Devices download
-their state's file from there (`tools/make_map.sh`), so a Pi Zero gets its map like any other Pi.
+their state's file from there (`tools/make_map.sh`), so no device has to cut its own map.
 
 ### region.json
 
